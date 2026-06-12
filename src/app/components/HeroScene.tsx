@@ -29,6 +29,15 @@ function SceneContent({
   const robotRef = useRef<THREE.Group>(null);
   const robotLeftEyeRef = useRef<THREE.Mesh>(null);
   const robotRightEyeRef = useRef<THREE.Mesh>(null);
+  const robotMoodRef = useRef<"idle" | "switching">("idle");
+  const robotHomePose = useMemo(
+    () => ({
+      position: new THREE.Vector3(-0.72, -0.52, 0.02),
+      rotation: new THREE.Euler(0, 0.32, 0),
+      scale: new THREE.Vector3(86, 86, 86),
+    }),
+    []
+  );
 
   // useAnimations for default Idle skeletal movements
   const { actions } = useAnimations(robotAnims, robotRef);
@@ -78,16 +87,16 @@ function SceneContent({
     if (robotNodes.Head) {
       // Create left glowing LED eye (unscaled local coordinates matching visor face)
       const leftEye = new THREE.Mesh(
-        new THREE.SphereGeometry(0.0016, 16, 16),
-        new THREE.MeshBasicMaterial({ color: theme === "dark" ? "#7CA7FF" : "#C89F7A" })
+        new THREE.SphereGeometry(0.0023, 24, 24),
+        new THREE.MeshBasicMaterial({ color: "#7CA7FF", toneMapped: false })
       );
       leftEye.name = "customLeftEye";
       leftEye.position.set(-0.0042, 0.0035, 0.0078);
 
       // Create right glowing LED eye
       const rightEye = new THREE.Mesh(
-        new THREE.SphereGeometry(0.0016, 16, 16),
-        new THREE.MeshBasicMaterial({ color: theme === "dark" ? "#7CA7FF" : "#C89F7A" })
+        new THREE.SphereGeometry(0.0023, 24, 24),
+        new THREE.MeshBasicMaterial({ color: "#7CA7FF", toneMapped: false })
       );
       rightEye.name = "customRightEye";
       rightEye.position.set(0.0042, 0.0035, 0.0078);
@@ -102,13 +111,10 @@ function SceneContent({
       robotNodes.Head.add(leftEye);
       robotNodes.Head.add(rightEye);
 
-      // Store in refs for frame-based animations
-      // @ts-ignore
       robotLeftEyeRef.current = leftEye;
-      // @ts-ignore
       robotRightEyeRef.current = rightEye;
     }
-  }, [robotNodes.Head, theme]);
+  }, [robotNodes.Head]);
 
   // 4. Setup material customization traversals
   useEffect(() => {
@@ -125,31 +131,37 @@ function SceneContent({
             if (m.name === "Main") {
               // Satin white casing material
               const mainMat = new THREE.MeshPhysicalMaterial({
-                color: "#FFFFFF",
-                roughness: 0.32,
+                color: isDark ? "#F3F6FF" : "#FFFFFF",
+                roughness: 0.24,
                 metalness: 0.05,
-                clearcoat: 0.45,
-                clearcoatRoughness: 0.2,
+                clearcoat: 0.85,
+                clearcoatRoughness: 0.13,
+                sheen: 0.35,
+                sheenColor: new THREE.Color(isDark ? "#7CA7FF" : "#F7F1E8"),
               });
               if (Array.isArray(child.material)) child.material[index] = mainMat;
               else child.material = mainMat;
             } else if (m.name === "Grey") {
               // Warm bronze/metallic joints accents
               const greyMat = new THREE.MeshStandardMaterial({
-                color: isDark ? "#7CA7FF" : "#C89F7A",
-                roughness: 0.25,
-                metalness: 0.85,
+                color: "#C89F7A",
+                roughness: 0.2,
+                metalness: 0.92,
+                emissive: isDark ? "#1B2A44" : "#2A160C",
+                emissiveIntensity: isDark ? 0.18 : 0.04,
               });
               if (Array.isArray(child.material)) child.material[index] = greyMat;
               else child.material = greyMat;
             } else if (m.name === "Black") {
               // Glossy reflective black visor
               const blackMat = new THREE.MeshPhysicalMaterial({
-                color: "#121419",
+                color: isDark ? "#080C14" : "#121419",
                 roughness: 0.08,
                 metalness: 0.95,
                 clearcoat: 1.0,
                 clearcoatRoughness: 0.03,
+                emissive: "#7CA7FF",
+                emissiveIntensity: isDark ? 0.18 : 0.08,
               });
               if (Array.isArray(child.material)) child.material[index] = blackMat;
               else child.material = blackMat;
@@ -274,175 +286,278 @@ function SceneContent({
     }
   }, [theme]);
 
-  // 6. The Rigged Robot Switch press animation sequence via GSAP
+  const applyThemeTransition = (nextTheme: "light" | "dark") => {
+    const isNextDark = nextTheme === "dark";
+
+    if (lampLightRef.current) {
+      lampLightRef.current.color.set(isNextDark ? "#2A456F" : "#FFF5E6");
+    }
+    if (lampBulbRef.current) {
+      (lampBulbRef.current.material as THREE.MeshStandardMaterial).emissive.set(
+        isNextDark ? "#122A50" : "#FFD8A8"
+      );
+    }
+    if (sunLightRef.current) {
+      sunLightRef.current.color.set(isNextDark ? "#3F567F" : "#FFF8EE");
+    }
+    if (ambientLightRef.current) {
+      ambientLightRef.current.color.set(isNextDark ? "#1E2B45" : "#FFF8EE");
+    }
+
+    setTheme(nextTheme);
+
+    gsap.to(lampLightRef.current, {
+      intensity: isNextDark ? 0.2 : 12,
+      duration: 0.65,
+      ease: "power2.out",
+    });
+    if (lampBulbRef.current) {
+      gsap.to(lampBulbRef.current.material, {
+        emissiveIntensity: isNextDark ? 0.1 : 2.5,
+        duration: 0.65,
+        ease: "power2.out",
+      });
+    }
+    gsap.to(sunLightRef.current, {
+      intensity: isNextDark ? 0.35 : 1.8,
+      duration: 0.9,
+      ease: "power2.inOut",
+    });
+    gsap.to(ambientLightRef.current, {
+      intensity: isNextDark ? 0.22 : 0.85,
+      duration: 0.9,
+      ease: "power2.inOut",
+    });
+    gsap.to(monitorGlowLightRef.current, {
+      intensity: isNextDark ? 5.0 : 1.2,
+      duration: 0.9,
+      ease: "power2.inOut",
+    });
+  };
+
+  const playRobotClip = (name: string, fade = 0.18) => {
+    const action = actions?.[name];
+    if (!action) return null;
+    action.reset().fadeIn(fade).play();
+    return action;
+  };
+
+  // 6. Premium mascot switch sequence via GSAP and the GLB rig
   const handleToggleSwitch = () => {
     if (isAnimatingSwitch) return;
     setIsAnimatingSwitch(true);
+    robotMoodRef.current = "switching";
 
     const nextTheme = theme === "light" ? "dark" : "light";
     const isNextDark = nextTheme === "dark";
 
-    // Pause Idle breathing animation smoothly
-    if (actions && actions["Idle"]) {
-      actions["Idle"].fadeOut(0.25);
-    }
+    const head = robotNodes.Head;
+    const body = robotNodes.Body;
+    const torso = robotNodes.Torso;
+    const shoulderR = robotNodes["Shoulder.R"];
+    const upperArmR = robotNodes["UpperArm.R"];
+    const lowerArmR = robotNodes["LowerArm.R"];
+    const palmR = robotNodes["Palm1.R"] || robotNodes["Palm2.R"] || robotNodes["Palm3.R"];
+    const indexR = robotNodes["Index.R"];
+    const middleR = robotNodes["Middle1.R"];
+    const ringR = robotNodes["Ring1.R"];
+    const upperLegL = robotNodes["UpperLeg.L"];
+    const upperLegR = robotNodes["UpperLeg.R"];
+    const lowerLegL = robotNodes["LowerLeg.L"];
+    const lowerLegR = robotNodes["LowerLeg.R"];
+
+    actions?.Idle?.fadeOut(0.2);
+    const walkingAction = playRobotClip("Walking", 0.16);
 
     const tl = gsap.timeline({
       onComplete: () => {
+        walkingAction?.fadeOut(0.25);
+        actions?.Idle?.reset().fadeIn(0.35).play();
+        robotMoodRef.current = "idle";
         setIsAnimatingSwitch(false);
-        // Resume skeletal Idle breathing animation
-        if (actions && actions["Idle"]) {
-          actions["Idle"].reset().fadeIn(0.35).play();
-        }
       },
     });
 
-    // A. Robot turns head to watch the physical switch
-    if (robotNodes.Head) {
+    if (robotRef.current) {
       tl.to(
-        robotNodes.Head.rotation,
+        robotRef.current.position,
         {
-          y: 0.65, // Turn right towards lamp
-          x: -0.1,
-          z: 0.05,
-          duration: 0.45,
+          x: robotHomePose.position.x + 0.05,
+          y: robotHomePose.position.y + 0.035,
+          z: robotHomePose.position.z,
+          duration: 0.22,
           ease: "power2.out",
         },
         0
+      );
+      tl.to(
+        robotRef.current.rotation,
+        {
+          y: 0.58,
+          z: -0.035,
+          duration: 0.52,
+          ease: "power3.out",
+        },
+        0.04
+      );
+      tl.to(
+        robotRef.current.position,
+        {
+          x: -0.48,
+          y: robotHomePose.position.y,
+          z: -0.02,
+          duration: 0.82,
+          ease: "power2.inOut",
+        },
+        0.5
+      );
+      tl.to(
+        robotRef.current.rotation,
+        {
+          y: 0.78,
+          z: 0.025,
+          duration: 0.68,
+          ease: "power2.inOut",
+        },
+        0.56
+      );
+      tl.to(
+        robotRef.current.position,
+        {
+          y: robotHomePose.position.y + 0.035,
+          duration: 0.18,
+          repeat: 3,
+          yoyo: true,
+          ease: "sine.inOut",
+        },
+        0.56
       );
     }
 
-    // B. Rig right shoulder and arm bones to extend and reach switch
-    if (robotNodes["Shoulder.R"] && robotNodes["UpperArm.R"] && robotNodes["LowerArm.R"]) {
+    if (head) {
       tl.to(
-        robotNodes["Shoulder.R"].rotation,
+        head.rotation,
         {
-          x: 0.22,
-          y: -0.3,
-          z: -0.4,
-          duration: 0.5,
-          ease: "power2.out",
-        },
-        0
-      );
-
-      tl.to(
-        robotNodes["UpperArm.R"].rotation,
-        {
-          x: -0.55,
           y: 0.82,
-          z: -1.25,
-          duration: 0.55,
-          ease: "power2.out",
+          x: -0.18,
+          z: 0.08,
+          duration: 0.5,
+          ease: "power3.out",
         },
-        0.05
+        0
       );
-
       tl.to(
-        robotNodes["LowerArm.R"].rotation,
+        head.rotation,
         {
-          x: 0.28,
-          y: 0.45,
-          z: -0.35,
-          duration: 0.55,
+          y: 0.9,
+          x: -0.08,
+          duration: 0.28,
           ease: "power2.out",
         },
-        0.05
+        1.18
       );
     }
 
-    // C. Lever switch rotates mechanically, triggers lighting & theme updates
+    if (body) {
+      tl.to(body.rotation, { z: -0.06, x: 0.05, duration: 0.55, ease: "power2.out" }, 0.38);
+      tl.to(body.rotation, { z: 0.04, x: -0.03, duration: 0.48, ease: "sine.inOut" }, 0.82);
+    }
+    if (torso) {
+      tl.to(torso.rotation, { y: -0.12, z: -0.08, duration: 0.62, ease: "power2.out" }, 0.72);
+    }
+    if (upperLegL && upperLegR && lowerLegL && lowerLegR) {
+      tl.to(upperLegL.rotation, { x: "+=0.18", duration: 0.28, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.58);
+      tl.to(upperLegR.rotation, { x: "-=0.14", duration: 0.28, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.58);
+      tl.to(lowerLegL.rotation, { x: "-=0.16", duration: 0.28, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.58);
+      tl.to(lowerLegR.rotation, { x: "+=0.14", duration: 0.28, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.58);
+    }
+
+    if (shoulderR && upperArmR && lowerArmR) {
+      tl.to(shoulderR.rotation, { x: 0.28, y: -0.26, z: -0.58, duration: 0.48, ease: "power3.out" }, 1.08);
+      tl.to(upperArmR.rotation, { x: -0.72, y: 0.98, z: -1.38, duration: 0.58, ease: "power3.out" }, 1.1);
+      tl.to(lowerArmR.rotation, { x: 0.18, y: 0.62, z: -0.46, duration: 0.58, ease: "power3.out" }, 1.16);
+      tl.to(upperArmR.rotation, { x: -0.88, duration: 0.16, yoyo: true, repeat: 1, ease: "power1.inOut" }, 1.78);
+      tl.to(lowerArmR.rotation, { x: 0.02, y: 0.78, duration: 0.16, yoyo: true, repeat: 1, ease: "power1.inOut" }, 1.78);
+    }
+    if (palmR) {
+      tl.to(palmR.rotation, { x: -0.18, y: 0.42, z: 0.32, duration: 0.4, ease: "power2.out" }, 1.28);
+    }
+    [indexR, middleR, ringR].forEach((finger, index) => {
+      if (!finger) return;
+      tl.to(
+        finger.rotation,
+        {
+          x: `+=${0.18 + index * 0.04}`,
+          duration: 0.18,
+          yoyo: true,
+          repeat: 1,
+          ease: "power1.inOut",
+        },
+        1.78
+      );
+    });
+
     if (lampSwitchRef.current) {
       tl.to(
         lampSwitchRef.current.rotation,
         {
           x: isNextDark ? 0.6 : -0.6,
-          duration: 0.18,
+          duration: 0.16,
           ease: "power1.inOut",
-          onStart: () => {
-            // Switch bulb lights
-            gsap.to(lampLightRef.current, {
-              intensity: isNextDark ? 0.2 : 12,
-              duration: 0.4,
-              ease: "power2.out",
-            });
-            gsap.to(lampBulbRef.current!.material, {
-              emissiveIntensity: isNextDark ? 0.1 : 2.5,
-              duration: 0.4,
-              ease: "power2.out",
-            });
-            if (lampLightRef.current) {
-              lampLightRef.current.color.set(isNextDark ? "#2A456F" : "#FFF5E6");
-            }
-            if (lampBulbRef.current) {
-              (lampBulbRef.current.material as THREE.MeshStandardMaterial).emissive.set(
-                isNextDark ? "#122A50" : "#FFD8A8"
-              );
-            }
-
-            // Sync web app theme state
-            setTheme(nextTheme);
-
-            // Animate environment lights in Canvas
-            gsap.to(sunLightRef.current, {
-              intensity: isNextDark ? 0.35 : 1.8,
-              duration: 0.8,
-              ease: "power2.inOut",
-            });
-            gsap.to(ambientLightRef.current, {
-              intensity: isNextDark ? 0.22 : 0.85,
-              duration: 0.8,
-              ease: "power2.inOut",
-            });
-            if (sunLightRef.current) {
-              sunLightRef.current.color.set(isNextDark ? "#3F567F" : "#FFF8EE");
-            }
-            if (ambientLightRef.current) {
-              ambientLightRef.current.color.set(isNextDark ? "#1E2B45" : "#FFF8EE");
-            }
-            gsap.to(monitorGlowLightRef.current, {
-              intensity: isNextDark ? 5.0 : 1.2,
-              duration: 0.8,
-              ease: "power2.inOut",
-            });
-          },
+          onStart: () => applyThemeTransition(nextTheme),
         },
-        0.55
+        1.84
       );
     }
 
-    // D. Retract arm back to rest pose (rotations return to neutral 0)
-    if (robotNodes["Shoulder.R"] && robotNodes["UpperArm.R"] && robotNodes["LowerArm.R"]) {
+    if (head) {
+      tl.to(head.rotation, { y: 0.42, x: -0.03, z: 0.02, duration: 0.5, ease: "power2.inOut" }, 2.1);
+      tl.to(head.rotation, { x: 0, y: 0, z: 0, duration: 0.62, ease: "power2.inOut" }, 2.62);
+    }
+    if (shoulderR && upperArmR && lowerArmR) {
       tl.to(
-        [
-          robotNodes["Shoulder.R"].rotation,
-          robotNodes["UpperArm.R"].rotation,
-          robotNodes["LowerArm.R"].rotation,
-        ],
+        [shoulderR.rotation, upperArmR.rotation, lowerArmR.rotation],
         {
           x: 0,
           y: 0,
           z: 0,
-          duration: 0.65,
+          duration: 0.58,
+          stagger: 0.04,
           ease: "power2.inOut",
-          stagger: 0.05,
         },
-        0.75
+        2.08
       );
     }
-
-    // E. Retract head back to cursor follow
-    if (robotNodes.Head) {
+    if (palmR) {
+      tl.to(palmR.rotation, { x: 0, y: 0, z: 0, duration: 0.5, ease: "power2.inOut" }, 2.12);
+    }
+    if (torso) {
+      tl.to(torso.rotation, { x: 0, y: 0, z: 0, duration: 0.58, ease: "power2.inOut" }, 2.22);
+    }
+    if (body) {
+      tl.to(body.rotation, { x: 0, y: 0, z: 0, duration: 0.58, ease: "power2.inOut" }, 2.24);
+    }
+    if (robotRef.current) {
       tl.to(
-        robotNodes.Head.rotation,
+        robotRef.current.position,
         {
-          x: 0,
-          y: 0,
-          z: 0,
-          duration: 0.65,
+          x: robotHomePose.position.x,
+          y: robotHomePose.position.y,
+          z: robotHomePose.position.z,
+          duration: 0.74,
           ease: "power2.inOut",
         },
-        0.85
+        2.28
+      );
+      tl.to(
+        robotRef.current.rotation,
+        {
+          y: robotHomePose.rotation.y,
+          z: robotHomePose.rotation.z,
+          duration: 0.74,
+          ease: "power2.inOut",
+        },
+        2.28
       );
     }
   };
@@ -460,33 +575,65 @@ function SceneContent({
     camera.position.y += (mouse.current.y * 1.0 + 1.8 - camera.position.y) * 0.05;
     camera.lookAt(0, 0.45, 0);
 
-    // B. Robot Head cursor tracking
-    if (robotNodes.Head && !isAnimatingSwitch) {
-      // Face cursor, offset towards the street lamp on the right
-      const targetHeadY = mouse.current.x * 0.42 + 0.16;
-      const targetHeadX = -mouse.current.y * 0.28;
-      robotNodes.Head.rotation.y += (targetHeadY - robotNodes.Head.rotation.y) * 0.12;
-      robotNodes.Head.rotation.x += (targetHeadX - robotNodes.Head.rotation.x) * 0.12;
+    // B. Mascot idle breathing, weight shift, and natural cursor awareness
+    if (robotRef.current && robotMoodRef.current === "idle") {
+      const breath = Math.sin(elapsed * 1.65);
+      const slowLook = Math.sin(elapsed * 0.38);
+      robotRef.current.position.y = robotHomePose.position.y + breath * 0.014;
+      robotRef.current.rotation.y = robotHomePose.rotation.y + mouse.current.x * 0.08 + slowLook * 0.025;
+      robotRef.current.rotation.z = Math.sin(elapsed * 1.1) * 0.018;
+      robotRef.current.scale.set(
+        robotHomePose.scale.x * (1 - breath * 0.002),
+        robotHomePose.scale.y * (1 + breath * 0.004),
+        robotHomePose.scale.z * (1 - breath * 0.002)
+      );
     }
 
-    // C. LED eyes parallax shift inside visor screen & blinking
+    if (robotNodes.Body && robotMoodRef.current === "idle") {
+      robotNodes.Body.rotation.z += (Math.sin(elapsed * 0.92) * 0.035 - robotNodes.Body.rotation.z) * 0.08;
+      robotNodes.Body.rotation.x += (Math.cos(elapsed * 0.74) * 0.025 - robotNodes.Body.rotation.x) * 0.08;
+    }
+
+    if (robotNodes.Head && robotMoodRef.current === "idle") {
+      const glance = Math.sin(elapsed * 0.55) * 0.075;
+      const targetHeadY = mouse.current.x * 0.34 + 0.13 + glance;
+      const targetHeadX = -mouse.current.y * 0.22 + Math.sin(elapsed * 0.72) * 0.035;
+      const targetHeadZ = -mouse.current.x * 0.035;
+      robotNodes.Head.rotation.y += (targetHeadY - robotNodes.Head.rotation.y) * 0.12;
+      robotNodes.Head.rotation.x += (targetHeadX - robotNodes.Head.rotation.x) * 0.12;
+      robotNodes.Head.rotation.z += (targetHeadZ - robotNodes.Head.rotation.z) * 0.1;
+    }
+
+    // C. LED eyes parallax shift inside visor screen & expressive blinking
     if (robotLeftEyeRef.current && robotRightEyeRef.current) {
-      const blinkTimer = (elapsed * 0.22) % 1;
-      if (blinkTimer > 0.96) {
-        robotLeftEyeRef.current.scale.y = 0.1;
-        robotRightEyeRef.current.scale.y = 0.1;
+      const blinkTimer = elapsed % 4.6;
+      const isBlinking = blinkTimer < 0.09 || (blinkTimer > 0.22 && blinkTimer < 0.28);
+      const eyeScaleY = isBlinking ? 0.12 : 1 + Math.sin(elapsed * 2.2) * 0.04;
+
+      if (isBlinking) {
+        robotLeftEyeRef.current.scale.y += (0.12 - robotLeftEyeRef.current.scale.y) * 0.42;
+        robotRightEyeRef.current.scale.y += (0.12 - robotRightEyeRef.current.scale.y) * 0.42;
       } else {
-        robotLeftEyeRef.current.scale.y = 1;
-        robotRightEyeRef.current.scale.y = 1;
+        robotLeftEyeRef.current.scale.y += (eyeScaleY - robotLeftEyeRef.current.scale.y) * 0.18;
+        robotRightEyeRef.current.scale.y += (eyeScaleY - robotRightEyeRef.current.scale.y) * 0.18;
       }
 
-      if (!isAnimatingSwitch) {
-        const eyeOffsetX = mouse.current.x * 0.0007;
-        const eyeOffsetY = mouse.current.y * 0.0007;
+      const eyeGlow = theme === "dark" ? "#7CA7FF" : "#68A1FF";
+      (robotLeftEyeRef.current.material as THREE.MeshBasicMaterial).color.set(eyeGlow);
+      (robotRightEyeRef.current.material as THREE.MeshBasicMaterial).color.set(eyeGlow);
+
+      if (robotMoodRef.current === "idle") {
+        const eyeOffsetX = mouse.current.x * 0.001;
+        const eyeOffsetY = mouse.current.y * 0.00085;
         robotLeftEyeRef.current.position.x = -0.0042 + eyeOffsetX;
         robotLeftEyeRef.current.position.y = 0.0035 + eyeOffsetY;
         robotRightEyeRef.current.position.x = 0.0042 + eyeOffsetX;
         robotRightEyeRef.current.position.y = 0.0035 + eyeOffsetY;
+      } else {
+        robotLeftEyeRef.current.position.x += (-0.0035 - robotLeftEyeRef.current.position.x) * 0.16;
+        robotRightEyeRef.current.position.x += (0.0049 - robotRightEyeRef.current.position.x) * 0.16;
+        robotLeftEyeRef.current.position.y += (0.0038 - robotLeftEyeRef.current.position.y) * 0.16;
+        robotRightEyeRef.current.position.y += (0.0038 - robotRightEyeRef.current.position.y) * 0.16;
       }
     }
 
@@ -536,30 +683,44 @@ function SceneContent({
         shadow-bias={-0.0002}
       />
 
-      {/* Screen Monitor Glow Light */}
+      {/* Soft mascot fill light */}
       <pointLight
         ref={monitorGlowLightRef}
-        position={[-0.8, 0.45, 0]}
+        position={[-0.4, 0.55, 1.4]}
         color="#7CA7FF"
-        distance={6}
+        distance={5}
         castShadow
       />
 
-      {/* Desk surface plane */}
-      <mesh position={[0, -0.6, 0]} receiveShadow>
-        <boxGeometry args={[7.2, 0.2, 3.8]} />
-        <meshStandardMaterial color={theme === "dark" ? "#22293B" : "#EBE3D5"} roughness={0.4} />
+      {/* Reference-style round display base */}
+      <mesh position={[-0.08, -0.64, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[1.78, 1.88, 0.18, 96]} />
+        <meshPhysicalMaterial
+          color={theme === "dark" ? "#161B26" : "#2A2824"}
+          roughness={0.32}
+          metalness={0.35}
+          clearcoat={0.8}
+          clearcoatRoughness={0.18}
+        />
+      </mesh>
+      <mesh position={[-0.08, -0.53, 0.01]} receiveShadow>
+        <cylinderGeometry args={[1.6, 1.68, 0.035, 96]} />
+        <meshStandardMaterial
+          color={theme === "dark" ? "#232B3D" : "#E9DDCB"}
+          roughness={0.58}
+          metalness={0.05}
+        />
       </mesh>
 
       {/* ── 3D MODEL PLACEMENTS (GLB MODELS) ── */}
 
       {/* 1. VINTAGE STREET LAMP */}
-      <primitive object={lampScene} position={[1.2, -0.5, -0.6]} scale={[0.08, 0.08, 0.08]} />
+      <primitive object={lampScene} position={[0.5, -0.52, -0.18]} scale={[0.082, 0.082, 0.082]} />
 
       {/* Street Lamp Bulb & PointLight source (procedurally mounted inside lantern) */}
-      <group position={[1.2, -0.5, -0.6]}>
-        <mesh ref={lampBulbRef} position={[-0.3 / 0.08, 1.88 / 0.08, 0]}>
-          <sphereGeometry args={[0.065 / 0.08, 16, 16]} />
+      <group position={[0.5, -0.52, -0.18]}>
+        <mesh ref={lampBulbRef} position={[-0.3 / 0.082, 1.88 / 0.082, 0]}>
+          <sphereGeometry args={[0.065 / 0.082, 16, 16]} />
           <meshStandardMaterial color="#FFF2D4" toneMapped={false} />
           <pointLight
             ref={lampLightRef}
@@ -574,7 +735,7 @@ function SceneContent({
 
       {/* PHYSICAL MECHANICAL SWITCH BOX (mounted on lamp pole) */}
       <group
-        position={[1.2, 0.35, -0.52]}
+        position={[0.5, 0.34, -0.1]}
         onClick={(e) => {
           e.stopPropagation();
           handleToggleSwitch();
@@ -615,9 +776,9 @@ function SceneContent({
       <primitive
         ref={robotRef}
         object={robotScene}
-        position={[0.45, -0.5, -0.2]}
-        rotation={[0, 0.4, 0]}
-        scale={[95, 95, 95]}
+        position={robotHomePose.position}
+        rotation={robotHomePose.rotation}
+        scale={robotHomePose.scale}
       />
 
       {/* 3. MONITOR WITH DYNAMIC ROTATING TEXT */}

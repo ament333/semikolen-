@@ -289,6 +289,7 @@ section,
 [class*="storyCard"],
 [class*="whySection"],
 [class*="aboutSection"],
+[class*="aboutConstellation"],
 [class*="footer"],
 [class*="terminalButton"] {
   transition: var(--theme-transition) !important;

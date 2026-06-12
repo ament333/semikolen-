@@ -13,6 +13,10 @@ const HeroScene = dynamic(() => import("./components/HeroScene"), {
   ssr: false,
 });
 
+const AboutConstellation = dynamic(() => import("./components/AboutConstellation"), {
+  ssr: false,
+});
+
 // Register ScrollTrigger client-side
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -1716,31 +1720,7 @@ export default function Home() {
           </section>
 
           {/* 4. About Section */}
-          <section id="about" className={styles.aboutSection}>
-            <div className="section-container">
-              <div className={styles.aboutGrid}>
-                <div>
-                  <div className={styles.aboutLabel}>Establishment</div>
-                  <h2 className={styles.aboutHeading}>2013</h2>
-                </div>
-                <div>
-                  <div className={styles.aboutLabel} style={{ marginBottom: "15px" }}>Philosophy</div>
-                  <p className={styles.aboutBody} style={{ marginBottom: "20px", fontWeight: "700" }}>
-                    ABOUT SEMIKOLEN
-                  </p>
-                  <p className={styles.aboutBody} style={{ marginBottom: "15px" }}>
-                    At Semikolen, we are at the forefront of innovation in the realm of software engineering.
-                  </p>
-                  <p className={styles.aboutBody} style={{ marginBottom: "15px" }}>
-                    We house a diverse portfolio of subsidiaries, each specializing in unique aspects of technology.
-                  </p>
-                  <p className={styles.aboutBody}>
-                    We can help you navigate the ever-evolving landscape with our diverse expertise and innovative solutions.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
+          <AboutConstellation theme={theme} />
 
           {/* 5. Subsidiaries */}
           <section id="divisions" className="perspective-stage">

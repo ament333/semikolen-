@@ -1,0 +1,58 @@
+{
+  "canvases": [
+    {
+      "id": "",
+      "className": "",
+      "width": 1440,
+      "height": 900,
+      "role": null
+    },
+    {
+      "id": "",
+      "className": "",
+      "width": 1440,
+      "height": 900,
+      "role": null
+    },
+    {
+      "id": "",
+      "className": "",
+      "width": 174,
+      "height": 60,
+      "role": null
+    },
+    {
+      "id": "",
+      "className": "",
+      "width": 174,
+      "height": 60,
+      "role": null
+    },
+    {
+      "id": "",
+      "className": "page-module___8aEwW__preloaderCanvas",
+      "width": 1440,
+      "height": 900,
+      "role": null
+    }
+  ],
+  "divs": [
+    {
+      "class": "page-module___8aEwW__backgroundCanvasContainer",
+      "computedVisibility": "visible",
+      "computedDisplay": "block",
+      "computedOpacity": "1",
+      "zIndex": "1",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "left": 0
+      }
+    }
+  ]
+}

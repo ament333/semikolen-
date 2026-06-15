@@ -1,0 +1,16 @@
+🔍 DEBUG [Shift+D to hide]
+FPS: 45
+Progress: 81.8%
+Camera: x:0.1 y:-0.1 z:12.9
+DrawCalls: 90 | Tris: 13292
+Points: 18000 | Geo: 349 | Tex: 8
+▶ GlobalAmbient: VISIBLE scale=1.000 z=0.0 ✓ ACTIVE
+· Semicolon: VISIBLE scale=0.001 z=0.0
+· EnergeticStreams: hidden scale=1.000 z=0.0
+· SoftwareCity: hidden scale=1.000 z=-2.6
+· NeuralNetwork: hidden scale=1.000 z=-1.9
+· EducationPathway: hidden scale=1.000 z=0.7
+· KnowledgeReactor: hidden scale=0.000 z=0.0
+· ProjectUniverses: hidden scale=1.000 z=0.0
+▶ CelestialMerge: VISIBLE scale=1.000 z=0.0 ✓ ACTIVE
+· ContactConsole: hidden scale=1.000 z=0.0

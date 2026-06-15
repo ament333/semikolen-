@@ -61,7 +61,10 @@ html[data-theme="dark"] {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  cursor: none;
+}
+
+body.is-loaded, body.is-loaded * {
+  cursor: none !important;
 }
 
 html, body {
@@ -72,7 +75,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  height: 100%;
+  min-height: 100%;
 }
 
 /* Lenis smooth scroll */
@@ -101,6 +104,7 @@ h1, h2, h3, h4 {
 }
 
 /* ── Cursor ──────────────────────────────────────────────── */
+/* ── DOM Cursor Deactivated (using 3D WebGL Cursor instead) ──
 .custom-cursor {
   width: 5px;
   height: 5px;
@@ -140,6 +144,7 @@ body.hovering-link .custom-cursor-ring {
   border-color: var(--accent-pink);
   box-shadow: 0 0 14px rgba(236, 72, 153, 0.3);
 }
+*/
 
 /* ── Layout helpers ──────────────────────────────────────── */
 .section-container {

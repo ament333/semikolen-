@@ -1,0 +1,126 @@
+🔍 DEBUG [Shift+D to hide]
+FPS: 0
+Progress: 0.0%
+Camera:
+DrawCalls: 0 | Tris: 0
+Points: 0 | Geo: 0 | Tex: 0
+SEMIKOLEN
+// CORE SYSTEM v4.81
+CORE LOAD:53%
+◐ LIGHT_MD
+DIMENSIONAL INDEX
+01
+ABOUT
+02
+ENGINEERING
+03
+INTELLIGENCE
+04
+EDUCATION
+05
+REACTOR
+06
+PROJECTS
+■
+07
+SYNAPSE
+08
+PORTAL
+ALTITUDE:
+528M
+VELOCITY:
+1.88c
+VECTOR:
+[67, 30, 45]
+DIMENSION:
+PROJECTS
+SYSTEM_TELEMETRY // CORE
+VECTOR_ENERGY // GRID
+ALTITUDE ANOMALY // INBOUND SCENE: PROJECTS
+LATENCY: 14MS // GL_STAGE: CONVERGED
+© SEMIKOLEN EST. 2013
+01
+ABOUT SEMIKOLEN
+INNOVATIVE
+COLLABORATIVE
+SEMIKOLEN SINCE 2013
+
+At Semikolen, we are at the forefront of innovation in the realm of software engineering. We house a diverse portfolio of subsidiaries, each specializing in unique aspects of technology.
+
+We can help you navigate the ever-evolving landscape with our diverse expertise and innovative solutions.
+
+SCROLL TO ENTER INDEX
+02
+SOFTWARE POWERHOUSE // PILLAR I
+SEMIKOLEN.IO
+
+Is our dedicated software engineering company, where we harness the power of code to create cutting-edge solutions. From bespoke applications to scalable software systems, SemiKolen.io is where the future is coded.
+
+03
+NEURAL INTELLIGENCE // PILLAR II
+SEMIKOLEN.AI
+
+Leveraging the potential of Artificial Intelligence, SemiKolen.ai pioneers advancements in machine learning, natural language processing, and data analytics. Our AI-driven solutions are designed to transform industries and redefine possibilities.
+
+04
+DIGITAL EDUCATION // PILLAR III
+SEMIKOLEN.ORG
+
+Empowering the next generation of tech enthusiasts, SemiKolen.org serves as our training institute. Here, we nurture talent, providing hands-on learning experiences and industry-relevant education. We believe in shaping future leaders in the tech landscape.
+
+05
+(COURSES)
+REACTOR
+
+AT SEMIKOLEN.ORG, OUR VISION IS TO BE A DRIVING FORCE IN THE TECHNOLOGICAL EVOLUTION. WE STRIVE TO PUSH BOUNDARIES, INSPIRE INNOVATION, AND CONTRIBUTE TO A FUTURE WHERE TECHNOLOGY ENHANCES LIVES.
+
+[ HOVER AND CLICK THE GLOWING BLOCKS IN THE 3D JENGA TOWER TO EXPLORE AND COLLAPSE THE COURSE MODULES ]
+
+06
+PRODUCTION SANDBOXES // DEMOS
+LATEST PROJECTS
+
+Discover some of our latest professional projects and see for yourself what we can build on concrete systems.
+
+KENYA PLATFORM — Comprehensive government telemetry portal.
+SUPRABHAADAM PORTAL — High-scale real-time publishing dashboard.
+MARS EXPLORER HUD — Interactive robotics navigation simulator.
+07
+MISSION THESIS // CORE VALUES
+CONVERGENCE
+01 // SYSTEMS
+EXPERTISE
+
+Decades of combined experience in software engineering, AI algorithms, and digital education models.
+
+02 // FUTURES
+INNOVATION
+
+We stay ahead of the curve by aggressively adopting, training, and building inside emerging Web3 and ML technologies.
+
+03 // CONTEXT
+COMMUNITY
+
+A deep commitment to open-source collaboration, student growth, and continuous lifelong technical learning.
+
+08
+COMMUNICATION PORTAL // LET'S CRAFT
+CONNECT
+
+ARE YOU READY TO EMBARK ON A JOURNEY WITH US? Our tech constellation is fully aligned. Step forward into the core engineering team.
+
+[ INSTAGRAM PORTAL ]
+[ LINKEDIN GRID ]
+[ X BLAST ]
+
+SEMIKOLEN HEAD OFFICE UAE
+
+Branch Office: Puthuppady, Calicut Kerala, India - 673586
+
+Phone: +91 82815 08005
+
+[ CONTACT ENGINEERING VIA EMAIL ]
+
+© 2026 Semikolen. Awwwards Portfolio Showcase.
+
+Engineered by Antigravity AI using React, Three.js, GSAP and Lenis.

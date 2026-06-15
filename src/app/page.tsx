@@ -7,13 +7,15 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import styles from "./page.module.css";
 import dynamic from "next/dynamic";
+import { BackgroundManager } from "./components/BackgroundManager";
+import ContactSection from "./components/ContactSection";
 
-// Dynamically import HeroScene client-side only
-const HeroScene = dynamic(() => import("./components/HeroScene"), {
+// Dynamically import WebGL Engine and HUD Overlay client-side only
+const SemikolenEngine = dynamic(() => import("./components/SemikolenEngine"), {
   ssr: false,
 });
 
-const AboutConstellation = dynamic(() => import("./components/AboutConstellation"), {
+const SemikolenOverlay = dynamic(() => import("./components/SemikolenOverlay"), {
   ssr: false,
 });
 
@@ -22,23 +24,344 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+interface CourseDetail {
+  name: string;
+  tag: string;
+  desc: string;
+  skills: string[];
+  careers: string[];
+}
+
+const COURSES_DATA: Record<string, CourseDetail> = {
+  "AI": {
+    name: "AI",
+    tag: "NEURAL INTELLIGENCE",
+    desc: "Master artificial neural networks, deep learning models, natural language processing, computer vision, and cognitive computing concepts.",
+    skills: ["Neural Networks", "Deep Learning (PyTorch)", "Natural Language Processing", "Computer Vision", "Cognitive Core Systems"],
+    careers: ["AI Engineer", "Machine Learning Specialist", "Research Scientist"]
+  },
+  "KIDS CODING": {
+    name: "KIDS CODING",
+    tag: "FOUNDATIONS & LOGIC",
+    desc: "Introduce computational thinking, algorithm basics, and creative game building in a fun, gamified modular interactive interface.",
+    skills: ["Visual Blocks Programming", "Logic Gates Basics", "Game Design Mechanics", "Interactive Storytelling"],
+    careers: ["Junior Creator", "Future Tech Explorer", "Logic Champion"]
+  },
+  "SOFTWARE AUTOMATION": {
+    name: "SOFTWARE AUTOMATION",
+    tag: "SYSTEM PIPELINES",
+    desc: "Construct robust automated scripts, robotic process automation loops, and continuous testing pipelines to scale system efficiency.",
+    skills: ["Selenium & Playwright", "Bash Scripting", "Docker Containers", "RPA Pipelines"],
+    careers: ["Automation Engineer", "QA Tech Lead", "DevOps Engineer"]
+  },
+  "DIGITAL MARKETING": {
+    name: "DIGITAL MARKETING",
+    tag: "TELEMETRY & DEMAND",
+    desc: "Leverage advanced analytics, search engines, ad campaign architectures, and user behaviour telemetry to scale digital presence.",
+    skills: ["SEO Architecture", "Telemetry Analytics", "Ad Bidding Systems", "Conversion funnels"],
+    careers: ["Growth Hacker", "SEO Architect", "Marketing Analytics Director"]
+  },
+  "MEAN": {
+    name: "MEAN",
+    tag: "FULL-STACK DEVELOPMENT",
+    desc: "Construct highly scalable javascript applications using Mongo, Express, Angular, and Node.js for modern cloud infrastructures.",
+    skills: ["MongoDB Architectures", "Express API Servers", "Angular Component Grids", "Node.js Event Loops"],
+    careers: ["Full-Stack Developer", "Backend Engineer", "Angular Architect"]
+  },
+  "DEVOPS": {
+    name: "DEVOPS",
+    tag: "INFRASTRUCTURE ENGINEERING",
+    desc: "Orchestrate high-availability cloud infrastructure using Kubernetes container grids, cloud providers, and configuration networks.",
+    skills: ["Kubernetes Clusters", "Infrastructure as Code (Terraform)", "Dockerization", "Cloud Telemetry (Grafana)"],
+    careers: ["DevOps Infrastructure Lead", "Site Reliability Engineer", "Systems Architect"]
+  },
+  "PROMPT ENGINEERING": {
+    name: "PROMPT ENGINEERING",
+    tag: "LLM ORCHESTRATION",
+    desc: "Optimize Large Language Models via structured contextual formatting, chain-of-thought orchestration, and semantic vector database embeddings.",
+    skills: ["Few-Shot Formatting", "Chain-of-Thought", "Retrieval-Augmented Generation (RAG)", "Vector Databases"],
+    careers: ["Prompt Engineer", "AI Interaction Designer", "LLM Solution Architect"]
+  },
+  "REACT NATIVE": {
+    name: "REACT NATIVE",
+    tag: "HYBRID ECOSYSTEMS",
+    desc: "Build native Android and iOS mobile platforms sharing a single codebase, exploiting native hardware acceleration and module grids.",
+    skills: ["Native Bridges", "Animated UI Layouts", "State Management (Redux)", "App Store Deployments"],
+    careers: ["Mobile App Developer", "iOS/Android Engineer", "React Architect"]
+  },
+  "UI/UX": {
+    name: "UI/UX",
+    tag: "DESIGN HOLOGRAMS",
+    desc: "Formulate breathtaking, intuitive visual design languages, wireframe grids, harmonized palettes, micro-animations, and interface physics.",
+    skills: ["Grid Systems & Typography", "Micro-Interactions Design", "Design Tokens System", "Futuristic UI Mockups"],
+    careers: ["Product Designer", "UI/UX Developer", "Design System Architect"]
+  },
+  "SOFTWARE TESTING": {
+    name: "SOFTWARE TESTING",
+    tag: "DIAGNOSTIC TELEMETRY",
+    desc: "Diagnose application integrity using automated test suites, regression telemetry, load limits simulation, and code coverage assertions.",
+    skills: ["Unit & Integration Suites", "Load & Stress Diagnostics", "CI/CD Coverage telemetry", "Error boundary verification"],
+    careers: ["Software Development Engineer in Test (SDET)", "QA Architect"]
+  },
+  "WEB DESIGNING": {
+    name: "WEB DESIGNING",
+    tag: "AESTHETICS & INTERFACE",
+    desc: "Craft bespoke client-side visual layouts featuring custom typography grids, elegant animations, smooth transitions, and responsive structures.",
+    skills: ["HTML5 semantic grids", "CSS custom properties", "GSAP ScrollTrigger layouts", "Aesthetic styling systems"],
+    careers: ["Frontend Web Developer", "Creative Interaction Engineer"]
+  }
+};
+
+const PROJECTS_LIST = [
+  {
+    name: "KENYA PLATFORM",
+    tag: "GOVERNMENT TELEMETRY",
+    desc: "A high-performance government telemetry portal orchestrating real-time database feeds, geospatial map integrations, and administrative monitoring dashboards for civic infrastructure tracking.",
+    url: "https://github.com",
+    img: "/image/8nt7gHCUl1WHFY9fK2OGagktandiiIBnmwskzlFb88uMrefTJJVU1DjEDGN_9UA48LM1lkDr3bwHCzWbmcf-W1BLD42x1E5y97gl74bLJKL_ZnqpYu-uCmol3rw5EyF0cn2bqOHnjGBd7TPmLwxw0G_msuYyRbhhfIvWFltV_KnUGPAZxVogX9Ygg0kL2xXd.jpg",
+    meta: "LAT: 1.2921 S / LON: 36.8219 E | DB SYNC: OK | FEED: LIVE"
+  },
+  {
+    name: "SUPRABHAADAM PORTAL",
+    tag: "REAL-TIME PUBLISHING",
+    desc: "A massive, real-time news publishing engine capable of serving millions of concurrent requests. Built with high-efficiency edge caching, custom content management nodes, and instant telemetry alerts.",
+    url: "https://github.com",
+    img: "/image/G5OX51EENn6qUPKPsSqiO4_W3XZ6korFQ9mumE5r2r4dw70E2FqECJ1QXE9N0C-xe1OeYcqshG4YFAPO7y4x6ae1L1yjL2ZfD8U8PsRxcGRvRBGYk0N4jPTc4bY48RM90N0PMfH_N5MbmnpKjiGjFmfUdLocJJFj0TZQadQIrmGzvo_Wd1r4ybxe9qioPBwE.jpg",
+    meta: "EDGE NODES: 24/24 | CACHE HIT: 98.4% | SECURE PROTOCOL"
+  },
+  {
+    name: "MARS EXPLORER HUD",
+    tag: "ROBOTICS INTERFACE",
+    desc: "An interactive, WebGL-based control hud and telemetry dashboard for planetary rovers. Employs real-time vector graphs, dynamic coordinates orientation, and latency-compensated signal feedback systems.",
+    url: "https://github.com",
+    img: "/image/JxA1z2vqABim2FDQQHQYJbHks579c5at7C0G1OBwT52-OJ0lF1asrmRhlvhgWswYv0TtS3D2y6bzPJZ0NYCy_r7tIe0k00kc-apNEGTmNE61zw9ECWOJ1YmLCprEapaLAKV87D-LsKEbH-xhw7JoaWpn_PPxH-K2ReO4nq6kdsj2RPV1zNpggv353fi7XyxO.jpg",
+    meta: "SOL 431 | YAW: 12.4 | PITCH: -2.1 | RTT: 1240s | CAM: ON"
+  },
+  {
+    name: "NEURAL NETWORK DESIGNER",
+    tag: "AI PIPELINE VISUALIZER",
+    desc: "An advanced drag-and-drop neural network builder. Design custom PyTorch layers, specify activation functions, compile architecture, and observe backpropagation training updates in real-time.",
+    url: "https://github.com",
+    img: "/image/download (1).jpg",
+    meta: "EPOCH: 412 | LR: 0.001 | LOSS: 0.0415 | CUDA: ACTIVE"
+  },
+  {
+    name: "CLOUD ORCHESTRATOR",
+    tag: "KUBERNETES GRID TELEMETRY",
+    desc: "A cluster telemetry dashboard visualization showing active pod groups, CPU/memory thresholds, virtual networking bridges, and automated service replicas across multi-cloud regions.",
+    url: "https://github.com",
+    img: "/image/download (2).jpg",
+    meta: "REGION: US-EAST | ACTIVE PODS: 142 | REPLICA: AUTO"
+  },
+  {
+    name: "QUANTUM VECTOR LAB",
+    tag: "HIGH-DIMENSIONAL SPACE",
+    desc: "An analytical dashboard projecting word and document embeddings in 3D vector space. Performs instant cosine similarity matching and cluster grouping for LLM contextual models.",
+    url: "https://github.com",
+    img: "/image/download (3).jpg",
+    meta: "DIMENSIONS: 1536 | CLUSTERS: 12 | DISTANCE: COSINE"
+  },
+  {
+    name: "HEURISTIC COMPILER",
+    tag: "OPTIMIZED AST EXPLORER",
+    desc: "A developer tool illustrating compiler AST transformations, static syntax parsing optimization nodes, token analysis loops, and assembly instruction mappings for web assembly backends.",
+    url: "https://github.com",
+    img: "/image/download (4).jpg",
+    meta: "PARSE TIME: 14ms | AST DEPTH: 24 | SYSTEM: WASM"
+  },
+  {
+    name: "BLOCKCHAIN DOCK",
+    tag: "STATE MACHINE VIEWER",
+    desc: "A real-time validator inspector for distributed consensus networks. Visually maps blocks creation, transaction pools mempools, smart contract gas usage, and peer nodes validation cycles.",
+    url: "https://github.com",
+    img: "/image/download (5).jpg",
+    meta: "GAS PRICE: 32 GWEI | BLOCK: #1892102 | PEERS: 98"
+  },
+  {
+    name: "BIOMETRIC ANALYZER",
+    tag: "HIGH-THROUGHPUT CLASSIFIER",
+    desc: "A machine learning diagnosis utility processing high-throughput physiological sensors streams, noise filtering, feature map extraction, and probabilistic categorization.",
+    url: "https://github.com",
+    img: "/image/download (6).jpg",
+    meta: "SAMPLE RATE: 1000Hz | FILTER: BANDPASS | ACCURACY: 99.1%"
+  },
+  {
+    name: "CYBERNETIC FIREWALL",
+    tag: "ANOMALY DETECTION SYSTEM",
+    desc: "A network threat center visualizing active attack vectors, network traffic surges, signature comparisons database matches, and dynamic IP blocklist quarantine pools.",
+    url: "https://github.com",
+    img: "/image/download (7).jpg",
+    meta: "IPS ACTIVE: 4520/s | THREAT LEVEL: MINIMAL | IDS: ACTIVE"
+  },
+  {
+    name: "ROBOTIC COMPONENT SIM",
+    tag: "ACTIVE KINEMATICS ENGINE",
+    desc: "A physics-based robotics arm manipulator planner. Performs inverse kinematics path calculations, joint torque limits feedback, and collision mesh prediction curves.",
+    url: "https://github.com",
+    img: "/image/download.jpg",
+    meta: "DOF: 6 | END EFFECTOR: GRIPPER | ERROR BOUND: 0.05mm"
+  },
+  {
+    name: "KIDS CODE INTERACTIVE",
+    tag: "VISUAL BLOCK PROGRAM ARENA",
+    desc: "A custom gamified training sandbox teaching programming logic concepts using visual block cards. Builds computational thinking loops and conditional event states organically.",
+    url: "https://github.com",
+    img: "/image/download.png",
+    meta: "STAGE: 4 | BLOCKS USED: 12 | SYSTEM STATE: RUNNING"
+  },
+  {
+    name: "AEROSPACE METADATA GRID",
+    tag: "REAL-TIME ORBIT TRACKING",
+    desc: "An orbital trajectory vector planner tracking low-earth orbit satellite grids, signal latency propagation zones, Doppler effect offsets, and line-of-sight communication downlinks.",
+    url: "https://github.com",
+    img: "/image/images.jpg",
+    meta: "SATELLITES: 240 | APOGEE: 550km | LINK STATE: ESTABLISHED"
+  }
+];
+
 export default function Home() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [activePortal, setActivePortal] = useState<string | null>(null);
-  const [hoveredBuilding, setHoveredBuilding] = useState<string | null>(null);
+  const [mountEngine, setMountEngine] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [errorLog, setErrorLog] = useState<string | null>(null);
 
-  // Refs to dynamic lights in background canvas for theme-matching transitions
-  const bgAmbientLightRef = useRef<THREE.AmbientLight | null>(null);
-  const bgPointLightRef = useRef<THREE.PointLight | null>(null);
-  const bgCityLightRef = useRef<THREE.DirectionalLight | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [socialBurst, setSocialBurst] = useState<{ platform: string; trigger: number } | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [physicsActive, setPhysicsActive] = useState(false);
+  
+  const scrollRef = useRef<number>(0);
+  const lenisRef = useRef<any>(null);
+
+  // Scattered 3D Card Stack Showcase Calculations
+  const isShowcaseRange = scrollProgress >= 0.65 && scrollProgress <= 0.80;
+  let showcaseOpacity = 0;
+  if (isShowcaseRange) {
+    if (scrollProgress < 0.67) {
+      showcaseOpacity = (scrollProgress - 0.65) / 0.02;
+    } else if (scrollProgress > 0.78) {
+      showcaseOpacity = (0.80 - scrollProgress) / 0.02;
+    } else {
+      showcaseOpacity = 1;
+    }
+  }
+
+  const N = PROJECTS_LIST.length;
+  const step = 0.15 / N;
+
+  // Peel progress for each card computed outside JSX to avoid compiler issues
+  const peelProgressList = PROJECTS_LIST.map((_, idx) => {
+    const start = 0.65 + idx * step;
+    return Math.min(1, Math.max(0, (scrollProgress - start) / step));
+  });
+
+  let activeProjectIdx = N - 1;
+  for (let i = 0; i < N; i++) {
+    if (peelProgressList[i] === 1) {
+      // already peeled, check next
+    } else {
+      activeProjectIdx = i;
+      break;
+    }
+  }
+
+  const isShowcaseInteractive = showcaseOpacity > 0.1;
+
+  // Magnetic 3D tilt and specular gloss pointer events handler
+  const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const px = x / rect.width;
+    const py = y / rect.height;
+    
+    // Tilt calculations (-10 to 10 deg)
+    const rx = (py - 0.5) * -20;
+    const ry = (px - 0.5) * 20;
+    
+    e.currentTarget.style.setProperty("--rx", `${rx}deg`);
+    e.currentTarget.style.setProperty("--ry", `${ry}deg`);
+    e.currentTarget.style.setProperty("--mx", `${px * 100}%`);
+    e.currentTarget.style.setProperty("--my", `${py * 100}%`);
+  };
+
+  const handleCardMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.setProperty("--rx", "0deg");
+    e.currentTarget.style.setProperty("--ry", "0deg");
+    e.currentTarget.style.setProperty("--mx", "50%");
+    e.currentTarget.style.setProperty("--my", "50%");
+  };
+
+  const getCardStyle = (idx: number) => {
+    // Organically scatter cards using deterministic formulas based on idx
+    let baseRotateZ = ((idx * 7) % 9) - 4; // rotation between -4deg and +4deg
+    let baseTranslateX = ((idx * 11) % 17) - 8; // translation X between -8px and +8px
+    let baseTranslateY = ((idx * 13) % 15) - 7; // translation Y between -7px and +7px
+    
+    // Peel offset calculation based on its specific peel progress
+    const peelProgress = peelProgressList[idx];
+    let peelX = 0;
+    let peelY = 0;
+    let peelRotateZ = 0;
+    let opacity = 1 - peelProgress;
+    let zIndex = N - idx;
+    
+    // Determine slide off direction based on index parity (even slide left/up, odd slide right/down)
+    if (idx === N - 1) {
+      // Last card slides straight up
+      peelX = 0;
+      peelY = peelProgress * -150;
+      peelRotateZ = 0;
+    } else if (idx % 2 === 0) {
+      peelX = peelProgress * -120; // percent of card width
+      peelY = peelProgress * -120; // px
+      peelRotateZ = peelProgress * -25;
+    } else {
+      peelX = peelProgress * 120; // percent of card width
+      peelY = peelProgress * 120; // px
+      peelRotateZ = peelProgress * 25;
+    }
+
+    const tx = `calc(${baseTranslateX}px + ${peelX}%)`;
+    const ty = `calc(${baseTranslateY}px + ${peelY}px)`;
+    const rz = `${baseRotateZ + peelRotateZ}deg`;
+    
+    const isCurrentlyActive = activeProjectIdx === idx;
+    const rx = isCurrentlyActive ? 'var(--rx, 0deg)' : '0deg';
+    const ry = isCurrentlyActive ? 'var(--ry, 0deg)' : '0deg';
+
+    return {
+      transform: `translate3d(${tx}, ${ty}, 0px) rotateX(${rx}) rotateY(${ry}) rotateZ(${rz})`,
+      opacity,
+      zIndex,
+    };
+  };
 
   // Sync state to root html element
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
+
+  // Sync isLoaded state to body class list for dynamic cursor hiding
+  useEffect(() => {
+    if (isLoaded) {
+      document.body.classList.add("is-loaded");
+    } else {
+      document.body.classList.remove("is-loaded");
+    }
+  }, [isLoaded]);
+
+  // Delay mounting of the main SemikolenEngine to let the preloader WebGL context fully dispose
+  useEffect(() => {
+    if (isLoaded) {
+      const timer = setTimeout(() => {
+        setMountEngine(true);
+      }, 250);
+      return () => clearTimeout(timer);
+    } else {
+      setMountEngine(false);
+    }
+  }, [isLoaded]);
 
   // Global error listener for debugging
   useEffect(() => {
@@ -56,41 +379,8 @@ export default function Home() {
     };
   }, []);
 
-  // Adjust background canvas lighting when the website theme changes
-  useEffect(() => {
-    if (!isLoaded) return;
-    const isDark = theme === "dark";
-    if (bgAmbientLightRef.current) {
-      bgAmbientLightRef.current.intensity = isDark ? 0.22 : 0.65;
-      bgAmbientLightRef.current.color.set(isDark ? "#2A3E5C" : "#ffffff");
-    }
-    if (bgPointLightRef.current) {
-      bgPointLightRef.current.intensity = isDark ? 0.35 : 1.4;
-      bgPointLightRef.current.color.set(isDark ? "#1A1F2B" : "#a38772");
-    }
-    if (bgCityLightRef.current) {
-      bgCityLightRef.current.intensity = isDark ? 0.45 : 1.4;
-      bgCityLightRef.current.color.set(isDark ? "#7CA7FF" : "#fff0e0");
-    }
-  }, [theme, isLoaded]);
-
-  const hoveredBuildingRef = useRef<string | null>(null);
-  const updateHoveredBuilding = (val: string | null) => {
-    if (hoveredBuildingRef.current !== val) {
-      hoveredBuildingRef.current = val;
-      setHoveredBuilding(val);
-    }
-  };
-
   // References for WebGL Canvases
   const preloaderCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const mainCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const laptopCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const divisionCanvases = [
-    useRef<HTMLCanvasElement | null>(null), // .io
-    useRef<HTMLCanvasElement | null>(null), // .ai
-    useRef<HTMLCanvasElement | null>(null), // .org
-  ];
 
   // Mouse coords
   const mouse = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
@@ -147,27 +437,15 @@ export default function Home() {
     };
   }, [isLoaded]);
 
-  // Custom Cursor
+  // Hover listeners for links and interactive elements
   useEffect(() => {
     if (!isLoaded) return;
-    const cursorDot = document.getElementById("custom-cursor");
-    const cursorRing = document.getElementById("custom-cursor-ring");
-
-    let ringX = 0, ringY = 0;
-    let dotX = 0, dotY = 0;
-    let clientX = 0, clientY = 0;
-
-    const onMouseMove = (e: MouseEvent) => {
-      clientX = e.clientX;
-      clientY = e.clientY;
-    };
-    window.addEventListener("mousemove", onMouseMove);
 
     const addHoverClass = () => document.body.classList.add("hovering-link");
     const removeHoverClass = () => document.body.classList.remove("hovering-link");
 
     const setupInteractiveHover = () => {
-      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalButton");
+      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalBtn, .courseTag, [onClick]");
       interactiveEls.forEach((el) => {
         el.addEventListener("mouseenter", addHoverClass);
         el.addEventListener("mouseleave", removeHoverClass);
@@ -175,29 +453,12 @@ export default function Home() {
     };
     setTimeout(setupInteractiveHover, 1000);
 
-    let frameId: number;
-    const updateCursor = () => {
-      ringX += (clientX - ringX) * 0.12;
-      ringY += (clientY - ringY) * 0.12;
-      dotX += (clientX - dotX) * 0.35;
-      dotY += (clientY - dotY) * 0.35;
-
-      if (cursorRing) {
-        cursorRing.style.left = `${ringX}px`;
-        cursorRing.style.top = `${ringY}px`;
-      }
-      if (cursorDot) {
-        cursorDot.style.left = `${dotX}px`;
-        cursorDot.style.top = `${dotY}px`;
-      }
-
-      frameId = requestAnimationFrame(updateCursor);
-    };
-    updateCursor();
-
     return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      cancelAnimationFrame(frameId);
+      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalBtn, .courseTag, [onClick]");
+      interactiveEls.forEach((el) => {
+        el.removeEventListener("mouseenter", addHoverClass);
+        el.removeEventListener("mouseleave", removeHoverClass);
+      });
     };
   }, [isLoaded]);
 
@@ -232,7 +493,7 @@ export default function Home() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0xf5efe6, 1);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     // Lighting config (Premium warm studio)
     const ambientLight = new THREE.AmbientLight(0xfff8ee, 0.7);
@@ -831,774 +1092,43 @@ export default function Home() {
     };
   }, [isLoaded]);
 
-  // 5. Main Background Canvas Scene (Scroll Orchestrated)
-  useEffect(() => {
-    if (!mainCanvasRef.current || !isLoaded) return;
-
-    const canvas = mainCanvasRef.current;
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 0, 90);
-
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-    });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0); // Transparent background to show global CSS transitions
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-    scene.add(ambientLight);
-    bgAmbientLightRef.current = ambientLight;
-
-    const pointLight = new THREE.PointLight(0xa38772, 1.4, 300);
-    pointLight.position.set(40, 40, 40);
-    scene.add(pointLight);
-    bgPointLightRef.current = pointLight;
-
-    // Section 1: HERO Split Innovation City (Y = 0)
-    const cityGroup = new THREE.Group();
-    // Position on the right side of the Hero section, tilted
-    cityGroup.position.set(22, -6, 5);
-    scene.add(cityGroup);
-
-    // Dynamic city light
-    const cityLight = new THREE.DirectionalLight(0xfff0e0, 1.4);
-    cityLight.position.set(10, 30, 20);
-    cityLight.castShadow = true;
-    cityLight.shadow.mapSize.width = 512;
-    cityLight.shadow.mapSize.height = 512;
-    scene.add(cityLight);
-    bgCityLightRef.current = cityLight;
-
-    // Shared Materials
-    const basePlateMat = new THREE.MeshStandardMaterial({
-      color: 0xe4d4c2, // Warm sand
-      roughness: 0.5,
-      metalness: 0.1,
-    });
-    
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.4,
-      roughness: 0.15,
-      metalness: 0.85,
-      transmission: 0.5,
-      thickness: 0.3,
-    });
-
-    const bronzeMat = new THREE.MeshStandardMaterial({
-      color: 0x8a634a,
-      roughness: 0.3,
-      metalness: 0.8,
-    });
-
-    const goldMat = new THREE.MeshStandardMaterial({
-      color: 0xc89f7a,
-      roughness: 0.25,
-      metalness: 0.9,
-    });
-
-    const glowMat = new THREE.MeshBasicMaterial({
-      color: 0xfff3e5,
-      transparent: true,
-      opacity: 0.85,
-    });
-
-    // Base Plate Cylinder
-    const basePlate = new THREE.Mesh(new THREE.CylinderGeometry(12, 12, 0.6, 48), basePlateMat);
-    basePlate.position.y = -0.3;
-    basePlate.receiveShadow = true;
-    cityGroup.add(basePlate);
-
-    // ── software engineering tower (.io) ──
-    const towerGroup = new THREE.Group();
-    towerGroup.name = "io";
-    towerGroup.position.set(-3.5, 0, -3.5);
-    cityGroup.add(towerGroup);
-
-    const towerGlass = new THREE.Mesh(new THREE.BoxGeometry(2.2, 8, 2.2), glassMat);
-    towerGlass.position.y = 4;
-    towerGroup.add(towerGlass);
-
-    const towerFrame = new THREE.Mesh(new THREE.BoxGeometry(2.24, 8.04, 2.24), new THREE.MeshStandardMaterial({
-      color: 0x8a634a,
-      wireframe: true,
-    }));
-    towerFrame.position.y = 4;
-    towerGroup.add(towerFrame);
-
-    // Flowing code packets representation
-    const packetCount = 6;
-    const packetMeshes: THREE.Mesh[] = [];
-    const packetGeo = new THREE.BoxGeometry(0.12, 0.3, 0.12);
-    for (let i = 0; i < packetCount; i++) {
-      const packet = new THREE.Mesh(packetGeo, glowMat);
-      packet.position.set(
-        (Math.random() - 0.5) * 2.1,
-        Math.random() * 8,
-        (Math.random() - 0.5) * 2.1
-      );
-      towerGroup.add(packet);
-      packetMeshes.push(packet);
-    }
-
-    // ── artificial intelligence center (.ai) ──
-    const aiGroup = new THREE.Group();
-    aiGroup.name = "ai";
-    aiGroup.position.set(3.5, 0, -3.5);
-    cityGroup.add(aiGroup);
-
-    const aiDome = new THREE.Mesh(
-      new THREE.SphereGeometry(2.6, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-      glassMat
-    );
-    aiGroup.add(aiDome);
-
-    const aiDomeFrame = new THREE.Mesh(
-      new THREE.SphereGeometry(2.62, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: 0xc89f7a, wireframe: true })
-    );
-    aiGroup.add(aiDomeFrame);
-
-    const aiCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 1), glowMat);
-    aiCore.position.y = 0.8;
-    aiGroup.add(aiCore);
-
-    // AI node points around center
-    const aiNodeCount = 12;
-    const aiNodes: THREE.Mesh[] = [];
-    const nodeGeo = new THREE.SphereGeometry(0.12, 8, 8);
-    for (let i = 0; i < aiNodeCount; i++) {
-      const node = new THREE.Mesh(nodeGeo, bronzeMat);
-      const angle = (i / aiNodeCount) * Math.PI * 2;
-      const radius = 3.2;
-      node.position.set(Math.cos(angle) * radius, 0.1, Math.sin(angle) * radius);
-      aiGroup.add(node);
-      aiNodes.push(node);
-    }
-
-    // ── training & internship campus (.org) ──
-    const campusGroup = new THREE.Group();
-    campusGroup.name = "org";
-    campusGroup.position.set(-4.0, 0, 3.5);
-    cityGroup.add(campusGroup);
-
-    // Staked platforms
-    const floorsCount = 3;
-    const floorPlates: THREE.Mesh[] = [];
-    for (let i = 0; i < floorsCount; i++) {
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.2, 3.2), basePlateMat);
-      plate.position.y = i * 1.8 + 0.1;
-      campusGroup.add(plate);
-      floorPlates.push(plate);
-    }
-    
-    // Supporting columns & glowing class chambers
-    const columnsCount = 6;
-    const columns: THREE.Mesh[] = [];
-    for (let i = 0; i < columnsCount; i++) {
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.6), bronzeMat);
-      col.position.set(
-        (i % 2 === 0 ? 1.8 : -1.8),
-        1.8,
-        (i < 2 ? -1.3 : i < 4 ? 0 : 1.3)
-      );
-      campusGroup.add(col);
-      columns.push(col);
-    }
-    const labChamber = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.2), glassMat);
-    labChamber.position.set(0, 0.9, 0);
-    campusGroup.add(labChamber);
-    
-    const labGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.1), glowMat);
-    labGlow.position.set(0, 0.9, 0);
-    campusGroup.add(labGlow);
-
-    // ── innovation hub (robotics & telemetry) ──
-    const hubGroup = new THREE.Group();
-    hubGroup.name = "hub";
-    hubGroup.position.set(4.0, 0, 3.5);
-    cityGroup.add(hubGroup);
-
-    const hubCore = new THREE.Mesh(new THREE.SphereGeometry(1.0, 16, 16), bronzeMat);
-    hubCore.position.y = 1.2;
-    hubGroup.add(hubCore);
-
-    const hubRing1 = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.12, 8, 32), goldMat);
-    hubRing1.position.y = 1.2;
-    cityGroup.add(hubRing1);
-
-    const hubRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.12, 8, 32), goldMat);
-    hubRing2.position.y = 1.2;
-    hubRing2.rotation.x = Math.PI / 2;
-    cityGroup.add(hubRing2);
-
-    // Small flying drone meshes
-    const droneCount = 3;
-    const drones: THREE.Group[] = [];
-    for (let i = 0; i < droneCount; i++) {
-      const drone = new THREE.Group();
-      const droneBody = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.3), bronzeMat);
-      drone.add(droneBody);
-      const rotor1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 0.25), glowMat);
-      rotor1.position.y = 0.06;
-      drone.add(rotor1);
-      
-      drone.position.set(0, 1.8 + i * 0.4, 0);
-      cityGroup.add(drone);
-      drones.push(drone);
-    }
-
-    // Section 2: ABOUT Division Cubes (Y = -100)
-    const aboutGroup = new THREE.Group();
-    aboutGroup.position.set(0, -100, 0);
-    scene.add(aboutGroup);
-
-    const boxGeo = new THREE.BoxGeometry(10, 10, 10);
-    const boxMat = new THREE.MeshBasicMaterial({
-      color: 0xa38772,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.16,
-    });
-    const box1 = new THREE.Mesh(boxGeo, boxMat);
-    box1.position.set(-18, 0, -5);
-    const box2 = new THREE.Mesh(boxGeo, boxMat);
-    box2.position.set(0, 8, 10);
-    const box3 = new THREE.Mesh(boxGeo, boxMat);
-    box3.position.set(18, -4, -10);
-    aboutGroup.add(box1, box2, box3);
-
-    // Section 3: PROGRAMS wave grid (Y = -220)
-    const programsGroup = new THREE.Group();
-    programsGroup.position.set(0, -220, 0);
-    scene.add(programsGroup);
-
-    const waveCount = 150;
-    const wavePositions = new Float32Array(waveCount * 3);
-    const initialY = new Float32Array(waveCount);
-    for (let i = 0; i < waveCount; i++) {
-      const x = (Math.random() - 0.5) * 180;
-      const y = (Math.random() - 0.5) * 40;
-      const z = (Math.random() - 0.5) * 90;
-      wavePositions[i * 3] = x;
-      wavePositions[i * 3 + 1] = y;
-      wavePositions[i * 3 + 2] = z;
-      initialY[i] = y;
-    }
-    const waveGeo = new THREE.BufferGeometry();
-    waveGeo.setAttribute("position", new THREE.BufferAttribute(wavePositions, 3));
-    const waveMat = new THREE.PointsMaterial({
-      size: 1.6,
-      color: 0xc4a08d, // Sand Pink Wave
-      transparent: true,
-      opacity: 0.5,
-    });
-    const wavePoints = new THREE.Points(waveGeo, waveMat);
-    programsGroup.add(wavePoints);
-
-    // Section 4: Video Laptop Section Grid (Y = -340)
-    const laptopBackGroup = new THREE.Group();
-    laptopBackGroup.position.set(0, -340, 0);
-    scene.add(laptopBackGroup);
-
-    const meshGrid = new THREE.GridHelper(100, 16, 0xa38772, 0xd8c7b1);
-    meshGrid.rotation.x = Math.PI / 4;
-    laptopBackGroup.add(meshGrid);
-
-    // Section 5: Gallery rotating torus (Y = -460)
-    const galleryGroup = new THREE.Group();
-    galleryGroup.position.set(0, -460, 0);
-    scene.add(galleryGroup);
-
-    const torusGeo = new THREE.TorusGeometry(14, 3.5, 12, 60);
-    const torusMat = new THREE.MeshBasicMaterial({
-      color: 0x7c5c3b,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.12,
-    });
-    const torusBack = new THREE.Mesh(torusGeo, torusMat);
-    galleryGroup.add(torusBack);
-
-    // Section 6: WHY CRAFTING & Final convergence (Y = -580)
-    const finalGroup = new THREE.Group();
-    finalGroup.position.set(0, -580, 0);
-    scene.add(finalGroup);
-
-    const beamCount = 60;
-    const beamGeo = new THREE.BufferGeometry();
-    const beamPos = new Float32Array(beamCount * 3);
-    for (let i = 0; i < beamCount; i++) {
-      beamPos[i * 3] = (Math.random() - 0.5) * 60;
-      beamPos[i * 3 + 1] = (Math.random() - 0.5) * 60;
-      beamPos[i * 3 + 2] = (Math.random() - 0.5) * 60;
-    }
-    beamGeo.setAttribute("position", new THREE.BufferAttribute(beamPos, 3));
-    const beamMat = new THREE.PointsMaterial({
-      size: 2.2,
-      color: 0xc4a08d,
-      transparent: true,
-      opacity: 0.75,
-    });
-    const beamPoints = new THREE.Points(beamGeo, beamMat);
-    finalGroup.add(beamPoints);
-
-    const bottomGrid = new THREE.GridHelper(180, 18, 0xa38772, 0xd8c7b1);
-    bottomGrid.position.set(0, -15, 0);
-    finalGroup.add(bottomGrid);
-
-    // Orbit & Scroll physics
-    let targetCameraY = 0;
-    let targetMouseX = 0;
-    let targetMouseY = 0;
-
-    const raycaster = new THREE.Raycaster();
-    const mouseNDC = new THREE.Vector2();
-
-    const handleMouseMove = (event: MouseEvent) => {
-      targetMouseX = (event.clientX - window.innerWidth / 2) * 0.04;
-      targetMouseY = (event.clientY - window.innerHeight / 2) * 0.04;
-
-      mouseNDC.x = (event.clientX / window.innerWidth) * 2 - 1;
-      mouseNDC.y = -(event.clientY / window.innerHeight) * 2 + 1;
-    };
-
-    const handleScroll = () => {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const scrollRatio = docHeight > 0 ? window.scrollY / docHeight : 0;
-      targetCameraY = -scrollRatio * 580;
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("scroll", handleScroll);
-
-    const onResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    };
-    window.addEventListener("resize", onResize);
-
-    let currentHovered: string | null = null;
-    const hoverStates = {
-      io: { targetScale: 1.0, currentScale: 1.0 },
-      ai: { targetScale: 1.0, currentScale: 1.0 },
-      org: { targetScale: 1.0, currentScale: 1.0 },
-      hub: { targetScale: 1.0, currentScale: 1.0 },
-    };
-
-    // Animation Loop
-    let clock = new THREE.Clock();
-    let frameId: number;
-
-    const tick = () => {
-      frameId = requestAnimationFrame(tick);
-      const elapsed = clock.getElapsedTime();
-
-      // Get scroll ratio
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const scrollRatio = docHeight > 0 ? window.scrollY / docHeight : 0;
-
-      // 1. Raycast checking for hovered building
-      raycaster.setFromCamera(mouseNDC, camera);
-      const intersects = raycaster.intersectObjects(cityGroup.children, true);
-      let foundName: string | null = null;
-      if (intersects.length > 0) {
-        let obj: THREE.Object3D | null = intersects[0].object;
-        while (obj && obj !== scene) {
-          if (obj.name === "io" || obj.name === "ai" || obj.name === "org" || obj.name === "hub") {
-            foundName = obj.name;
-            break;
-          }
-          obj = obj.parent;
-        }
-      }
-      if (foundName !== currentHovered) {
-        currentHovered = foundName;
-        updateHoveredBuilding(foundName);
-      }
-
-      // 2. City drift rotation & cursor parallax shifts
-      cityGroup.rotation.y = -Math.PI / 4 + elapsed * 0.04 + targetMouseX * 0.015;
-      cityGroup.rotation.x = Math.PI / 7 + targetMouseY * 0.015;
-
-      // 3. Animate tower code packets climbing
-      packetMeshes.forEach((packet, idx) => {
-        packet.position.y += 0.025;
-        if (packet.position.y > 8.0) {
-          packet.position.y = 0;
-          packet.position.x = (Math.sin(elapsed + idx) * 0.5) * 1.8;
-          packet.position.z = (Math.cos(elapsed * 0.8 + idx) * 0.5) * 1.8;
-        }
-        const scaleFactor = Math.max(0.1, 1.0 - (packet.position.y / 8.0));
-        packet.scale.set(scaleFactor, scaleFactor, scaleFactor);
-      });
-
-      // 4. AI Center rotating core & breathing nodes
-      aiCore.rotation.y = elapsed * 0.6;
-      aiCore.rotation.x = elapsed * 0.3;
-      aiNodes.forEach((node, idx) => {
-        node.position.y = 0.1 + Math.sin(elapsed * 2.0 + idx) * 0.15;
-      });
-
-      // 5. Campus columns & classrooms scale on hover, and hub ring rotation
-      hubRing1.rotation.y = elapsed * 0.4;
-      hubRing2.rotation.x = Math.PI / 2 + elapsed * 0.3;
-      hubRing2.rotation.y = elapsed * 0.2;
-      
-      drones.forEach((drone, idx) => {
-        const droneAngle = elapsed * 0.8 + idx * (Math.PI * 2 / 3);
-        const radius = 2.8 + Math.sin(elapsed + idx) * 0.3;
-        drone.position.x = Math.cos(droneAngle) * radius;
-        drone.position.z = Math.sin(droneAngle) * radius;
-        drone.position.y = 1.2 + Math.sin(elapsed * 1.5 + idx) * 0.4;
-        drone.children[1].rotation.y = elapsed * 10;
-      });
-
-      // 6. Scroll Growth mapping (scale on scroll)
-      const growthProgress = 0.35 + Math.min(0.65, scrollRatio * 4.5);
-
-      // 7. Smooth hover scales transitions
-      Object.keys(hoverStates).forEach((key) => {
-        const state = hoverStates[key as keyof typeof hoverStates];
-        const isHovered = hoveredBuildingRef.current === key;
-        state.targetScale = isHovered ? 1.08 : 1.0;
-        state.currentScale += (state.targetScale - state.currentScale) * 0.15;
-      });
-
-      // Apply growth and hover scales
-      towerGroup.scale.set(1, growthProgress * hoverStates.io.currentScale, 1);
-      aiGroup.scale.setScalar(growthProgress * hoverStates.ai.currentScale);
-      campusGroup.scale.set(1, growthProgress * hoverStates.org.currentScale, 1);
-      hubGroup.scale.setScalar(growthProgress * hoverStates.hub.currentScale);
-
-      box1.rotation.x = elapsed * 0.15;
-      box1.rotation.y = elapsed * 0.08;
-      box2.rotation.y = -elapsed * 0.12;
-      box3.rotation.z = elapsed * 0.08;
-
-      const posArr = waveGeo.attributes.position.array as Float32Array;
-      for (let i = 0; i < waveCount; i++) {
-        const x = posArr[i * 3];
-        posArr[i * 3 + 1] = initialY[i] + Math.sin(elapsed + x * 0.05) * 4.5;
-      }
-      waveGeo.attributes.position.needsUpdate = true;
-      programsGroup.rotation.y = elapsed * 0.03;
-
-      torusBack.rotation.y = elapsed * 0.1;
-      torusBack.rotation.x = elapsed * 0.05;
-
-      const beamArr = beamGeo.attributes.position.array as Float32Array;
-      const progress = Math.min(1.0, Math.abs(camera.position.y + 580) / 100);
-      for (let i = 0; i < beamCount; i++) {
-        const factor = progress * 0.98 + 0.02;
-        beamArr[i * 3] += (Math.sin(elapsed + i) * 0.05 * factor);
-        beamArr[i * 3 + 1] += (Math.cos(elapsed + i) * 0.05 * factor);
-      }
-      beamGeo.attributes.position.needsUpdate = true;
-      finalGroup.rotation.y = -elapsed * 0.04;
-
-      camera.position.x += (targetMouseX - camera.position.x) * 0.08;
-      
-      const nextCameraY = targetCameraY - (targetMouseY * 0.25);
-      camera.position.y += (nextCameraY - camera.position.y) * 0.08;
-
-      if (camera.position.y < -300 && camera.position.y > -500) {
-        camera.position.z += (115 - camera.position.z) * 0.08;
-      } else {
-        camera.position.z += (90 - camera.position.z) * 0.08;
-      }
-
-      camera.lookAt(0, camera.position.y, -5);
-      renderer.render(scene, camera);
-    };
-
-    tick();
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", onResize);
-      cancelAnimationFrame(frameId);
-      scene.clear();
-      renderer.dispose();
-    };
-  }, [isLoaded]);
-
-  // 6. Setup Division Canvases
+  // 5. Setup Scroll progress mapping to state and ref
   useEffect(() => {
     if (!isLoaded) return;
 
-    // .io Matrix Streams
-    const canvasIo = divisionCanvases[0].current;
-    if (canvasIo) {
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, canvasIo.clientWidth / canvasIo.clientHeight, 0.1, 100);
-      camera.position.z = 20;
-      const renderer = new THREE.WebGLRenderer({ canvas: canvasIo, antialias: true, alpha: true });
-      renderer.setSize(canvasIo.clientWidth, canvasIo.clientHeight);
-
-      const count = 30;
-      const lines: THREE.Line[] = [];
-      for (let i = 0; i < count; i++) {
-        const material = new THREE.LineBasicMaterial({ color: 0x7c5c3b, transparent: true, opacity: Math.random() * 0.8 + 0.2 });
-        const points = [new THREE.Vector3(0, 8, 0), new THREE.Vector3(0, -8, 0)];
-        const geometry = new THREE.BufferGeometry().setFromPoints(points);
-        const line = new THREE.Line(geometry, material);
-        line.position.set((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
-        scene.add(line);
-        lines.push(line);
-      }
-
-      let frameId: number;
-      const anim = () => {
-        frameId = requestAnimationFrame(anim);
-        lines.forEach((l) => {
-          l.position.y -= 0.08;
-          if (l.position.y < -8) {
-            l.position.y = 8;
-            l.position.x = (Math.random() - 0.5) * 16;
-          }
-        });
-        renderer.render(scene, camera);
-      };
-      anim();
-    }
-
-    // .ai Neural Net
-    const canvasAi = divisionCanvases[1].current;
-    if (canvasAi) {
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, canvasAi.clientWidth / canvasAi.clientHeight, 0.1, 100);
-      camera.position.z = 18;
-      const renderer = new THREE.WebGLRenderer({ canvas: canvasAi, antialias: true, alpha: true });
-      renderer.setSize(canvasAi.clientWidth, canvasAi.clientHeight);
-
-      const nodesCount = 15;
-      const nodeGeo = new THREE.SphereGeometry(0.35, 12, 12);
-      const nodeMat = new THREE.MeshBasicMaterial({ color: 0xc4a08d });
-      const meshes: THREE.Mesh[] = [];
-      for (let i = 0; i < nodesCount; i++) {
-        const mesh = new THREE.Mesh(nodeGeo, nodeMat);
-        mesh.position.set((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 6);
-        scene.add(mesh);
-        meshes.push(mesh);
-      }
-
-      const lineMaterial = new THREE.LineBasicMaterial({ color: 0xa38772, transparent: true, opacity: 0.35 });
-      const points: THREE.Vector3[] = [];
-      meshes.forEach((m) => points.push(m.position));
-      const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
-      const networkLines = new THREE.Line(lineGeo, lineMaterial);
-      scene.add(networkLines);
-
-      let frameId: number;
-      const anim = () => {
-        frameId = requestAnimationFrame(anim);
-        meshes.forEach((m, idx) => {
-          m.position.y += Math.sin(Date.now() * 0.0015 + idx) * 0.006;
-          m.position.x += Math.cos(Date.now() * 0.001 + idx) * 0.004;
-        });
-        const newPts: THREE.Vector3[] = [];
-        meshes.forEach((m) => newPts.push(m.position));
-        lineGeo.setFromPoints(newPts);
-        renderer.render(scene, camera);
-      };
-      anim();
-    }
-
-    // .org Classroom screen
-    const canvasOrg = divisionCanvases[2].current;
-    if (canvasOrg) {
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, canvasOrg.clientWidth / canvasOrg.clientHeight, 0.1, 100);
-      camera.position.z = 20;
-      const renderer = new THREE.WebGLRenderer({ canvas: canvasOrg, antialias: true, alpha: true });
-      renderer.setSize(canvasOrg.clientWidth, canvasOrg.clientHeight);
-
-      const ringGeo = new THREE.TorusGeometry(3.5, 0.4, 8, 36);
-      const ringMat = new THREE.MeshBasicMaterial({ color: 0x7c5c3b, wireframe: true });
-      const ring = new THREE.Mesh(ringGeo, ringMat);
-      scene.add(ring);
-
-      const labGeo = new THREE.SphereGeometry(1.5, 12, 12);
-      const labMat = new THREE.MeshBasicMaterial({ color: 0xc4a08d, wireframe: true });
-      const centerSphere = new THREE.Mesh(labGeo, labMat);
-      scene.add(centerSphere);
-
-      let frameId: number;
-      const anim = () => {
-        frameId = requestAnimationFrame(anim);
-        ring.rotation.y += 0.012;
-        ring.rotation.x += 0.006;
-        centerSphere.rotation.y -= 0.008;
-        renderer.render(scene, camera);
-      };
-      anim();
-    }
-  }, [isLoaded]);
-
-  // 7. Dynamic Laptop Lid opening in main layout
-  useEffect(() => {
-    if (!laptopCanvasRef.current || !isLoaded) return;
-
-    const canvas = laptopCanvasRef.current;
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-    camera.position.set(0, 4.5, 18);
-
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-    });
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
-
-    const light = new THREE.DirectionalLight(0xffffff, 1.4);
-    light.position.set(0, 10, 10);
-    scene.add(light);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
-
-    const laptopGroup = new THREE.Group();
-    scene.add(laptopGroup);
-
-    const baseMat = new THREE.MeshStandardMaterial({
-      color: 0xd8c7b1,
-      roughness: 0.25,
-      metalness: 0.8,
-    });
-    const keyboardBase = new THREE.Mesh(new THREE.BoxGeometry(8, 0.25, 5.5), baseMat);
-    keyboardBase.position.set(0, 0, 0);
-    laptopGroup.add(keyboardBase);
-
-    const screenHinge = new THREE.Group();
-    screenHinge.position.set(0, 0.125, -2.75);
-    laptopGroup.add(screenHinge);
-
-    const screenLid = new THREE.Mesh(new THREE.BoxGeometry(8, 5.2, 0.18), baseMat);
-    screenLid.position.set(0, 2.6, 0);
-    screenHinge.add(screenLid);
-
-    const screenDisplay = new THREE.Mesh(
-      new THREE.PlaneGeometry(7.6, 4.8),
-      new THREE.MeshBasicMaterial({
-        color: 0xc4a08d,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.8,
-      })
-    );
-    screenDisplay.position.set(0, 2.6, 0.1);
-    screenHinge.add(screenDisplay);
-
-    screenHinge.rotation.x = -Math.PI;
-
-    const laptopTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: `.${styles.videoSection}`,
-        start: "top bottom",
-        end: "bottom top",
+    const timer = setTimeout(() => {
+      ScrollTrigger.create({
+        trigger: `.${styles.editorialContent}`,
+        start: "top top",
+        end: "bottom bottom",
         scrub: true,
-      },
-    });
-    laptopTl.to(screenHinge.rotation, {
-      x: -Math.PI / 2,
-      ease: "none",
-    });
-
-    let frameId: number;
-    const animate = () => {
-      frameId = requestAnimationFrame(animate);
-      laptopGroup.rotation.y = Math.sin(Date.now() * 0.0004) * 0.45;
-      renderer.render(scene, camera);
-    };
-    animate();
-
-    return () => {
-      cancelAnimationFrame(frameId);
-      scene.clear();
-      renderer.dispose();
-    };
-  }, [isLoaded]);
-
-  // 8. Dynamic 3D Card tilts & drop animations
-  useEffect(() => {
-    if (!isLoaded) return;
-    const cards = document.querySelectorAll(`.${styles.programCard}, .${styles.galleryPanel}`);
-
-    const handleTilt = (e: Event) => {
-      const event = e as MouseEvent;
-      const el = e.currentTarget as HTMLElement;
-      const rect = el.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      const px = (x / rect.width) - 0.5;
-      const py = (y / rect.height) - 0.5;
-
-      el.style.transform = `rotateX(${py * -18}deg) rotateY(${px * 18}deg) scale(1.03)`;
-    };
-
-    const handleReset = (e: Event) => {
-      const el = e.currentTarget as HTMLElement;
-      el.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
-    };
-
-    cards.forEach((c) => {
-      c.addEventListener("mousemove", handleTilt);
-      c.addEventListener("mouseleave", handleReset);
-    });
-
-    const programCards = document.querySelectorAll(`.${styles.programCard}`);
-    gsap.fromTo(
-      programCards,
-      { opacity: 0, y: -200, rotationX: 45, rotationY: 45 },
-      {
-        opacity: 1,
-        y: 0,
-        rotationX: 0,
-        rotationY: 0,
-        duration: 1.5,
-        stagger: 0.2,
-        ease: "power4.out",
-        scrollTrigger: {
-          trigger: `.${styles.programsSection}`,
-          start: "top 70%",
+        onUpdate: (self) => {
+          scrollRef.current = self.progress;
+          setScrollProgress(self.progress);
         },
-      }
-    );
-
-    return () => {
-      cards.forEach((c) => {
-        c.removeEventListener("mousemove", handleTilt);
-        c.removeEventListener("mouseleave", handleReset);
       });
-    };
+      ScrollTrigger.refresh();
+    }, 200);
+
+    return () => clearTimeout(timer);
   }, [isLoaded]);
 
-  // Social Terminal Click trigger
-  const triggerSocialPortal = (portalName: string, targetUrl: string) => {
-    setActivePortal(portalName);
-    const ring = document.getElementById("custom-cursor-ring");
-    if (ring) {
-      ring.style.transform = "translate(-50%, -50%) scale(15)";
-      ring.style.backgroundColor = "rgba(196, 160, 141, 0.9)"; // Matches Sand Pink
+  // Dynamic scrollTo handler using Lenis
+  const scrollToProgress = (pct: number) => {
+    if (lenisRef.current) {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      lenisRef.current.scrollTo(pct * scrollableHeight);
+    } else {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo({
+        top: pct * scrollableHeight,
+        behavior: "smooth",
+      });
     }
+  };
 
-    setTimeout(() => {
-      window.open(targetUrl, "_blank");
-      setActivePortal(null);
-      if (ring) {
-        ring.style.transform = "translate(-50%, -50%) scale(1)";
-        ring.style.backgroundColor = "transparent";
-      }
-    }, 1500);
+  const handleCourseSelect = (name: string) => {
+    // No-op for selection overlay panel as per simplified redesign
   };
 
   return (
@@ -1609,475 +1139,267 @@ export default function Home() {
           <pre style={{ margin: "8px 0 0 0", fontSize: "12px" }}>{errorLog}</pre>
         </div>
       )}
-      {/* Immersive background WebGL Canvas */}
-      <div className={styles.backgroundCanvasContainer}>
-        <canvas ref={mainCanvasRef} className={styles.backgroundCanvas} />
-      </div>
 
-      {/* Social portals overlays */}
-      <div className={`${styles.portalOverlay} ${activePortal ? styles.portalOverlayActive : ""}`}>
-        <div className={styles.portalText}>
-          {activePortal === "X" && "Initializing Particle Blast Transition..."}
-          {activePortal === "Instagram" && "Opening Portal Gate..."}
-          {activePortal === "LinkedIn" && "Building Connection Grid Nodes..."}
-        </div>
-      </div>
+      {/* Immersive background WebGL Canvas — wrapped in BackgroundManager for stable rendering */}
+      {mountEngine && (
+        <BackgroundManager>
+          <SemikolenEngine
+            theme={theme}
+            scrollRef={scrollRef}
+            scrollProgress={scrollProgress}
+            socialBurst={socialBurst}
+            activeProject={0}
+            onCourseSelect={handleCourseSelect}
+            physicsActive={physicsActive}
+            setPhysicsActive={setPhysicsActive}
+          />
+        </BackgroundManager>
+      )}
 
-      {/* 1. Cinematic Apple-Launch-Style 3D MacBook Preloader */}
-      {!isLoaded && (
-        <div className={styles.preloader}>
-          <canvas ref={preloaderCanvasRef} className={styles.preloaderCanvas} />
-          <button onClick={skipIntro} className={styles.skipButton}>
-            Skip Intro
-          </button>
+      {/* Holographic HUD Overlay */}
+      {isLoaded && (
+        <SemikolenOverlay
+          theme={theme}
+          setTheme={setTheme}
+          scrollProgress={scrollProgress}
+          scrollToProgress={scrollToProgress}
+        />
+      )}
+
+      {/* Split-Screen Parallax Sticky Project Showcase */}
+      {isLoaded && (
+        <div
+          className={`${styles.splitShowcaseContainer} ${isShowcaseRange ? styles.splitShowcaseVisible : ""} ${isShowcaseInteractive ? styles.splitShowcaseInteractive : ""}`}
+          style={{ opacity: showcaseOpacity }}
+        >
+          {/* Left Column: Project details */}
+          <div className={styles.splitShowcaseLeft}>
+            {PROJECTS_LIST.map((proj, idx) => {
+              const isActive = activeProjectIdx === idx;
+              return (
+                <div
+                  key={proj.name}
+                  className={`${styles.projectDetailBlock} ${isActive ? styles.projectDetailActive : ""}`}
+                >
+                  <span className={styles.projectTag}>{proj.tag}</span>
+                  <h2 className={styles.projectTitle}>{proj.name}</h2>
+                  <p className={styles.projectDesc}>{proj.desc}</p>
+                  <button
+                    className={styles.projectCta}
+                    onClick={() => window.open(proj.url, "_blank")}
+                  >
+                    [ EXPLORE REPOSITORY ]
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Right Column: Scattered 3D Card Stack */}
+          <div className={styles.splitShowcaseRight}>
+            <div className={styles.cardDeck}>
+              {PROJECTS_LIST.map((proj, idx) => {
+                const isCurrentlyActive = activeProjectIdx === idx;
+                const cardStyle = getCardStyle(idx);
+                return (
+                  <div
+                    key={proj.name}
+                    className={`${styles.projectCard} ${isCurrentlyActive ? styles.cardActive : ""}`}
+                    style={cardStyle}
+                    onMouseMove={isCurrentlyActive ? handleCardMouseMove : undefined}
+                    onMouseLeave={isCurrentlyActive ? handleCardMouseLeave : undefined}
+                  >
+                    <div className={styles.cardInner}>
+                      <img
+                        src={proj.img}
+                        alt={proj.name}
+                        className={styles.cardImg}
+                      />
+                      <div className={styles.cardGloss} />
+                    </div>
+                    <div className={styles.cardMetadata}>
+                      <div className={styles.cardMetadataLeft}>
+                        <span>{proj.name}</span>
+                        <span>[v1.0.0]</span>
+                      </div>
+                      <div>{proj.meta}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
 
-      {/* 2. Glassmorphic Navigation Bar */}
+      {/* Jenga Universal Click Collapse Overlay & Prompt */}
+      {isLoaded && scrollProgress >= 0.50 && scrollProgress <= 0.65 && !physicsActive && (
+        <div 
+          className={styles.jengaPromptOverlay}
+          onClick={() => setPhysicsActive(true)}
+        >
+          <div className={styles.jengaPromptText}>
+            TOUCH ANYWHERE TO BEGIN
+          </div>
+        </div>
+      )}
+
+      {/* 1. Cinematic Apple-Launch-Style 3D MacBook Preloader */}
+      <div className={`${styles.preloader} ${isLoaded ? styles.preloaderHidden : ""}`}>
+        <canvas ref={preloaderCanvasRef} className={styles.preloaderCanvas} />
+        {!isLoaded && (
+          <button onClick={skipIntro} className={styles.skipButton}>
+            Skip Intro
+          </button>
+        )}
+      </div>
+
+
+
+      {/* Spaced Editorial Text Content Overlay */}
       {isLoaded && (
-        <>
-          <nav className={`${styles.navbar} ${scrolled ? styles.navbarScrolled : ""} glass`}>
-            <div className={styles.logo}>SEMIKOLEN</div>
-            <div className={styles.navLinks}>
-              <a href="#about" className={styles.navLink}>About</a>
-              <a href="#divisions" className={styles.navLink}>Subsidiaries</a>
-              <a href="#programs" className={styles.navLink}>Programs</a>
-              <a href="#gallery" className={styles.navLink}>Gallery</a>
-              <a href="#videos" className={styles.navLink}>Media</a>
-              <a href="#connect" className={styles.navLink}>Connect</a>
-            </div>
-            <button className={styles.mobileToggle}>☰</button>
-          </nav>
-
-          {/* 3. Hero Section */}
-          <section className={styles.hero}>
-            <div className={styles.heroLeft}>
-              <div className={styles.heroContent}>
-                <div className={styles.heroTitleContainer}>
-                  <h1 className={styles.heroTitle}>
-                    BUILDING THE FUTURE OF<br /><span>TECHNOLOGY EDUCATION</span>
-                  </h1>
-                </div>
-                <div className={styles.heroSubtitleContainer}>
-                  <p className={styles.heroSubtitle}>
-                    Software Engineering • Artificial Intelligence • Internships • Innovation
-                  </p>
-                </div>
-                <div className={styles.ctaGroup}>
-                  <a href="#programs" className={`${styles.ctaButton} ${styles.primaryCta}`}>
-                    Explore Programs
-                  </a>
-                  <a href="#connect" className={`${styles.ctaButton} ${styles.secondaryCta}`}>
-                    Enter Terminals
-                  </a>
-                </div>
+        <div className={styles.editorialContent}>
+          {/* Section 1: ABOUT (0.00 - 0.12) */}
+          <section className={styles.editorialSection} style={{ position: "relative" }}>
+            <div className={styles.heroGlowBackdrop} />
+            <div className={styles.sectionInner}>
+              <div className={styles.massiveNumber}>01</div>
+              <div className={styles.metaLabel}>ABOUT SEMIKOLEN</div>
+              <h1 className={styles.heroMainTitle}>
+                <span className={styles.textLine}>INNOVATIVE</span>
+                <span className={styles.textLine}>COLLABORATIVE</span>
+                <span className={styles.textLine}>
+                  SEMIKOLEN <span className={styles.sinceYear}>SINCE 2013</span>
+                </span>
+              </h1>
+              <p className={styles.editorialParagraph}>
+                At Semikolen, we are at the forefront of innovation in the realm of software engineering. We house a diverse portfolio of subsidiaries, each specializing in unique aspects of technology.
+              </p>
+              <p className={styles.editorialParagraph}>
+                We can help you navigate the ever-evolving landscape with our diverse expertise and innovative solutions.
+              </p>
+              <div className={styles.scrollIndicator}>
+                <span>SCROLL TO ENTER INDEX</span>
+                <div className={styles.indicatorLine} />
               </div>
-            </div>
-
-            <div className={styles.heroRight}>
-              <HeroScene theme={theme} setTheme={setTheme} />
-            </div>
-
-            {/* Hover Card Overlay for 3D Innovation City */}
-            <div className={`${styles.hoverCard} ${hoveredBuilding ? styles.hoverCardActive : ""}`}>
-              {hoveredBuilding === "io" && (
-                <>
-                  <div className={styles.hoverCardBadge}>SEMIKOLEN.IO</div>
-                  <h4 className={styles.hoverCardTitle}>Software Engineering</h4>
-                  <p className={styles.hoverCardDesc}>
-                    Our core software powerhouse. Designing high-performance distributed systems, optimized cloud databases, and clean scalable API architectures.
-                  </p>
-                </>
-              )}
-              {hoveredBuilding === "ai" && (
-                <>
-                  <div className={styles.hoverCardBadge}>SEMIKOLEN.AI</div>
-                  <h4 className={styles.hoverCardTitle}>Artificial Intelligence</h4>
-                  <p className={styles.hoverCardDesc}>
-                    Pioneering neural logic models, predictive search, and agentic workflows to transform raw information into automated intelligence.
-                  </p>
-                </>
-              )}
-              {hoveredBuilding === "org" && (
-                <>
-                  <div className={styles.hoverCardBadge}>SEMIKOLEN.ORG</div>
-                  <h4 className={styles.hoverCardTitle}>Training & Internships</h4>
-                  <p className={styles.hoverCardDesc}>
-                    Empowering the next generation of developers. Providing hands-on technology labs, mentored sandboxes, and industrial engineering experience.
-                  </p>
-                </>
-              )}
-              {hoveredBuilding === "hub" && (
-                <>
-                  <div className={styles.hoverCardBadge}>Ecosystem Core</div>
-                  <h4 className={styles.hoverCardTitle}>Innovation Hub</h4>
-                  <p className={styles.hoverCardDesc}>
-                    Our R&D incubator. Prototyping physical robotics nodes, embedded IoT microcontrollers, and custom telemetry systems.
-                  </p>
-                </>
-              )}
             </div>
           </section>
 
-          {/* 4. About Section */}
-          <AboutConstellation theme={theme} />
-
-          {/* 5. Subsidiaries */}
-          <section id="divisions" className="perspective-stage">
-            {/* IO */}
-            <div className={styles.divisionSection}>
-              <div className="section-container">
-                <div className={styles.divisionContent}>
-                  <div className={styles.divisionVisualBox}>
-                    <canvas ref={divisionCanvases[0]} className={styles.divisionCanvas} />
-                  </div>
-                  <div className={styles.divisionMeta}>
-                    <div className={styles.aboutLabel}>Pillar I</div>
-                    <h2 className={styles.divisionTitle}>SemiKolen<span>.io</span></h2>
-                    <p className={styles.divisionText}>
-                      SemiKolen.io is our dedicated software engineering company, where we harness the power of code to create cutting-edge solutions. We build highly scalable cloud systems, custom databases, and high-speed web architectures.
-                    </p>
-                  </div>
-                </div>
-              </div>
+          {/* Section 2: SEMIKOLEN.IO (0.12 - 0.25) */}
+          <section className={styles.editorialSection}>
+            <div className={styles.sectionInner}>
+              <div className={styles.massiveNumber}>02</div>
+              <div className={styles.metaLabel}>SOFTWARE POWERHOUSE // PILLAR I</div>
+              <h1 className={styles.massiveTitle}>SEMIKOLEN.IO</h1>
+              <p className={styles.editorialParagraph}>
+                Is our dedicated software engineering company, where we harness the power of code to create cutting-edge solutions. From bespoke applications to scalable software systems, SemiKolen.io is where the future is coded.
+              </p>
             </div>
+          </section>
 
-            {/* AI */}
-            <div className={styles.divisionSection}>
-              <div className="section-container">
-                <div className={styles.divisionContent}>
-                  <div className={styles.divisionVisualBox}>
-                    <canvas ref={divisionCanvases[1]} className={styles.divisionCanvas} />
-                  </div>
-                  <div className={styles.divisionMeta}>
-                    <div className={styles.aboutLabel}>Pillar II</div>
-                    <h2 className={styles.divisionTitle}>SemiKolen<span>.ai</span></h2>
-                    <p className={styles.divisionText}>
-                      SemiKolen.ai pioneers advancements in machine learning, natural language processing, and data analytics. We integrate neural logic networks and deep-learning protocols to turn raw data into strategic business assets.
-                    </p>
-                  </div>
-                </div>
-              </div>
+          {/* Section 3: SEMIKOLEN.AI (0.25 - 0.38) */}
+          <section className={styles.editorialSection}>
+            <div className={styles.sectionInner}>
+              <div className={styles.massiveNumber}>03</div>
+              <div className={styles.metaLabel}>NEURAL INTELLIGENCE // PILLAR II</div>
+              <h1 className={styles.massiveTitle}>SEMIKOLEN.AI</h1>
+              <p className={styles.editorialParagraph}>
+                Leveraging the potential of Artificial Intelligence, SemiKolen.ai pioneers advancements in machine learning, natural language processing, and data analytics. Our AI-driven solutions are designed to transform industries and redefine possibilities.
+              </p>
             </div>
+          </section>
 
-            {/* ORG */}
-            <div className={styles.divisionSection}>
-              <div className="section-container">
-                <div className={styles.divisionContent}>
-                  <div className={styles.divisionVisualBox}>
-                    <canvas ref={divisionCanvases[2]} className={styles.divisionCanvas} />
-                  </div>
-                  <div className={styles.divisionMeta}>
-                    <div className={styles.aboutLabel}>Pillar III</div>
-                    <h2 className={styles.divisionTitle}>SemiKolen<span>.org</span></h2>
-                    <p className={styles.divisionText}>
-                      SemiKolen.org serves as our training institute where we nurture talent and provide hands-on learning experiences. We host specialized code workshops, robotic camps, and offer free digital education to empower global tech communities.
-                    </p>
-                  </div>
+          {/* Section 4: SEMIKOLEN.ORG (0.38 - 0.50) */}
+          <section className={styles.editorialSection}>
+            <div className={styles.sectionInner}>
+              <div className={styles.massiveNumber}>04</div>
+              <div className={styles.metaLabel}>DIGITAL EDUCATION // PILLAR III</div>
+              <h1 className={styles.massiveTitle}>SEMIKOLEN.ORG</h1>
+              <p className={styles.editorialParagraph}>
+                Empowering the next generation of tech enthusiasts, SemiKolen.org serves as our training institute. Here, we nurture talent, providing hands-on learning experiences and industry-relevant education. We believe in shaping future leaders in the tech landscape.
+              </p>
+            </div>
+          </section>
+
+          {/* Section 5: REACTOR (0.50 - 0.65) */}
+          <section className={styles.editorialSection}>
+            <div className={styles.sectionInner}>
+              <div className={styles.massiveNumber}>05</div>
+              <div className={styles.metaLabel}>(COURSES)</div>
+              <h1 className={styles.massiveTitle}>REACTOR</h1>
+              <p className={styles.editorialParagraph}>
+                AT SEMIKOLEN.ORG, OUR VISION IS TO BE A DRIVING FORCE IN THE TECHNOLOGICAL EVOLUTION. WE STRIVE TO PUSH BOUNDARIES, INSPIRE INNOVATION, AND CONTRIBUTE TO A FUTURE WHERE TECHNOLOGY ENHANCES LIVES.
+              </p>
+              <p className={styles.editorialParagraphSub}>
+                [ HOVER AND CLICK THE GLOWING BLOCKS IN THE 3D JENGA TOWER TO EXPLORE AND COLLAPSE THE COURSE MODULES ]
+              </p>
+            </div>
+          </section>
+
+          {/* Section 6: PROJECTS (0.65 - 0.78) */}
+          <section className={styles.editorialSection}>
+            <div className={styles.sectionInner}>
+              <div className={styles.massiveNumber}>06</div>
+              <div className={styles.metaLabel}>PRODUCTION SANDBOXES // DEMOS</div>
+              <h1 className={styles.massiveTitle}>LATEST PROJECTS</h1>
+              <p className={styles.editorialParagraph}>
+                Discover some of our latest professional projects and see for yourself what we can build on concrete systems.
+              </p>
+              <div className={styles.projectList}>
+                <div className={styles.projectItem}>
+                  <strong>KENYA PLATFORM</strong> — Comprehensive government telemetry portal.
+                </div>
+                <div className={styles.projectItem}>
+                  <strong>SUPRABHAADAM PORTAL</strong> — High-scale real-time publishing dashboard.
+                </div>
+                <div className={styles.projectItem}>
+                  <strong>MARS EXPLORER HUD</strong> — Interactive robotics navigation simulator.
                 </div>
               </div>
             </div>
           </section>
 
-          {/* 6. Programs Section */}
-          <section id="programs" className={styles.programsSection}>
-            <div className="section-container">
-              <div className={styles.programsIntro}>
-                <div className={styles.aboutLabel}>Curriculum</div>
-                <h2 className={styles.aboutHeading}>Industrial Learning Frameworks</h2>
-                <p style={{ color: "var(--text-secondary)", marginTop: "12px" }}>
-                  These cards assemble dynamically on scroll from the top, forming an interactive grid.
-                </p>
-              </div>
-
-              <div className={styles.triangularGrid}>
-                <div className={`${styles.programCard} ${styles.card1}`}>
-                  <div className={styles.programCardInner}>
-                    <div className={styles.programIcon}>🎓</div>
-                    <h3 className={styles.programName}>Internships</h3>
-                    <p className={styles.programDesc}>
-                      Mentored by senior development engineers. Build real products and secure certificates.
-                    </p>
-                  </div>
+          {/* Section 7: SYNAPSE (0.78 - 0.88) */}
+          <section className={styles.editorialSection}>
+            <div className={styles.sectionInner}>
+              <div className={styles.massiveNumber}>07</div>
+              <div className={styles.metaLabel}>MISSION THESIS // CORE VALUES</div>
+              <h1 className={styles.massiveTitle}>CONVERGENCE</h1>
+              <div className={styles.thesisGrid}>
+                <div className={styles.thesisCard}>
+                  <div className={styles.thesisNum}>01 // SYSTEMS</div>
+                  <h3>Expertise</h3>
+                  <p>Decades of combined experience in software engineering, AI algorithms, and digital education models.</p>
                 </div>
-
-                <div className={`${styles.programCard} ${styles.card2}`}>
-                  <div className={styles.programCardInner}>
-                    <div className={styles.programIcon}>📚</div>
-                    <h3 className={styles.programName}>Courses</h3>
-                    <p className={styles.programDesc}>
-                      Deep dive into Full-Stack Node.js, Python analytics, and deep learning algorithms.
-                    </p>
-                  </div>
+                <div className={styles.thesisCard}>
+                  <div className={styles.thesisNum}>02 // FUTURES</div>
+                  <h3>Innovation</h3>
+                  <p>We stay ahead of the curve by aggressively adopting, training, and building inside emerging Web3 and ML technologies.</p>
                 </div>
-
-                <div className={`${styles.programCard} ${styles.card3}`}>
-                  <div className={styles.programCardInner}>
-                    <div className={styles.programIcon}>⚙️</div>
-                    <h3 className={styles.programName}>Projects</h3>
-                    <p className={styles.programDesc}>
-                      Work inside sandbox repositories to deploy high-load distributed architectures.
-                    </p>
-                  </div>
-                </div>
-
-                <div className={`${styles.programCard} ${styles.card4}`}>
-                  <div className={styles.programCardInner}>
-                    <div className={styles.programIcon}>💻</div>
-                    <h3 className={styles.programName}>Web Development</h3>
-                    <p className={styles.programDesc}>
-                      Engineering next-gen user interfaces utilizing responsive CSS animations, custom canvas overlays, and optimized state engines.
-                    </p>
-                  </div>
+                <div className={styles.thesisCard}>
+                  <div className={styles.thesisNum}>03 // CONTEXT</div>
+                  <h3>Community</h3>
+                  <p>A deep commitment to open-source collaboration, student growth, and continuous lifelong technical learning.</p>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* 7. Gallery */}
-          <section id="gallery" className={styles.gallerySection}>
-            <div className="section-container">
-              <div className={styles.programsIntro}>
-                <div className={styles.aboutLabel}>Moments</div>
-                <h2 className={styles.aboutHeading}>Innovation Ecosystem Gallery</h2>
-              </div>
+          {/* Section 8: PORTAL (0.88 - 1.00) */}
+          <ContactSection theme={theme} />
 
-              <div className={styles.galleryGrid}>
-                <div className={styles.galleryPanel}>
-                  <img className={styles.galleryImage} src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop" alt="Coding" />
-                  <div className={styles.galleryOverlay}>
-                    <div className={styles.galleryTitle}>Coding Workshops</div>
-                    <div className={styles.gallerySub}>Tech Labs</div>
-                  </div>
-                </div>
-
-                <div className={styles.galleryPanel}>
-                  <img className={styles.galleryImage} src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&auto=format&fit=crop" alt="Students" />
-                  <div className={styles.galleryOverlay}>
-                    <div className={styles.galleryTitle}>Students Learning</div>
-                    <div className={styles.gallerySub}>Education</div>
-                  </div>
-                </div>
-
-                <div className={`${styles.galleryPanel} ${styles.galleryPanelLarge}`}>
-                  <img className={styles.galleryImage} src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&auto=format&fit=crop" alt="Robotics" />
-                  <div className={styles.galleryOverlay}>
-                    <div className={styles.galleryTitle}>Robotics Prototyping</div>
-                    <div className={styles.gallerySub}>IoT Lab</div>
-                  </div>
-                </div>
-
-                <div className={`${styles.galleryPanel} ${styles.galleryPanelLarge}`}>
-                  <img className={styles.galleryImage} src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&auto=format&fit=crop" alt="Collaboration" />
-                  <div className={styles.galleryOverlay}>
-                    <div className={styles.galleryTitle}>Team Collaboration</div>
-                    <div className={styles.gallerySub}>Development</div>
-                  </div>
-                </div>
-
-                <div className={styles.galleryPanel}>
-                  <img className={styles.galleryImage} src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=600&auto=format&fit=crop" alt="Training" />
-                  <div className={styles.galleryOverlay}>
-                    <div className={styles.galleryTitle}>Technology Training</div>
-                    <div className={styles.gallerySub}>Subsidiaries</div>
-                  </div>
-                </div>
-
-                <div className={styles.galleryPanel}>
-                  <img className={styles.galleryImage} src="https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=600&auto=format&fit=crop" alt="Innovation" />
-                  <div className={styles.galleryOverlay}>
-                    <div className={styles.galleryTitle}>Innovation Labs</div>
-                    <div className={styles.gallerySub}>Research</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 8. Video Section: 3D Laptop screen opening */}
-          <section id="videos" className={styles.videoSection}>
-            <div className="section-container">
-              <div className={styles.programsIntro}>
-                <div className={styles.aboutLabel}>Demos</div>
-                <h2 className={styles.aboutHeading}>Cinematic Program Media</h2>
-                <p style={{ color: "var(--text-secondary)", marginTop: "12px" }}>
-                  Scroll to open the 3D terminal screen.
-                </p>
-              </div>
-
-              <div className={styles.videoSectionContent}>
-                <div className={styles.laptopContainer}>
-                  <canvas ref={laptopCanvasRef} className={styles.laptopCanvas} />
-                </div>
-
-                <div className={styles.laptopInfoGrid}>
-                  <div className={styles.laptopInfoCard}>
-                    <h3 className={styles.laptopInfoTitle}>Internship Experience</h3>
-                    <p className={styles.laptopInfoDesc}>
-                      A deep-dive video documenting how students assemble, debug, and push live tech stacks to cloud nodes under production cycles.
-                    </p>
-                    <video
-                      style={{ width: "100%", borderRadius: "12px", marginTop: "15px" }}
-                      controls
-                      playsInline
-                      src="https://assets.mixkit.co/videos/preview/mixkit-software-developer-working-on-his-computer-34285-large.mp4"
-                    />
-                  </div>
-
-                  <div className={styles.laptopInfoCard}>
-                    <h3 className={styles.laptopInfoTitle}>Technology Training Program</h3>
-                    <p className={styles.laptopInfoDesc}>
-                      Explore the curriculum behind our robotics IoT prototyping, node scripting, and ML model training labs.
-                    </p>
-                    <video
-                      style={{ width: "100%", borderRadius: "12px", marginTop: "15px" }}
-                      controls
-                      playsInline
-                      src="https://assets.mixkit.co/videos/preview/mixkit-code-programming-on-a-computer-screen-22013-large.mp4"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 9. Social Experience */}
-          <section id="connect" className={styles.socialSection}>
-            <div className="section-container">
-              <div className={styles.programsIntro}>
-                <div className={styles.aboutLabel}>Terminals</div>
-                <h2 className={styles.aboutHeading}>Enter the Communication Portals</h2>
-              </div>
-
-              <div className={styles.socialGrid}>
-                <button
-                  onClick={() => triggerSocialPortal("Instagram", "https://www.instagram.com/semikolen_/")}
-                  className={styles.terminalButton}
-                >
-                  [ INSTAGRAM PORTAL ]
-                </button>
-
-                <button
-                  onClick={() => triggerSocialPortal("LinkedIn", "https://www.linkedin.com/company/semikolen-finishing-school/")}
-                  className={styles.terminalButton}
-                >
-                  [ LINKEDIN GRID ]
-                </button>
-
-                <button
-                  onClick={() => triggerSocialPortal("X", "https://x.com")}
-                  className={styles.terminalButton}
-                >
-                  [ X BLAST ]
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {/* 10. Why Choose Semikolen storytelling */}
-          <section className={styles.whySection}>
-            <div className="section-container">
-              <div className={styles.whyHeader}>
-                <div className={styles.aboutLabel}>Mission Thesis</div>
-                <h2 className={styles.whyHeadline}>
-                  LET'S START<br />CRAFTING<br /><span>TOGETHER.</span>
-                </h2>
-              </div>
-
-              <div className={styles.storytellingGrid}>
-                <div className={styles.storyCard}>
-                  <div className={styles.storyNum}>01 // SYSTEMS</div>
-                  <h3 className={styles.storyTitle}>Expertise</h3>
-                  <p className={styles.storyDesc}>
-                    Decades of combined experience in software engineering, AI algorithms, and digital education models.
-                  </p>
-                </div>
-
-                <div className={styles.storyCard}>
-                  <div className={styles.storyNum}>02 // FUTURES</div>
-                  <h3 className={styles.storyTitle}>Innovation</h3>
-                  <p className={styles.storyDesc}>
-                    We stay ahead of the curve by aggressively adopting, training, and building inside emerging Web3 and ML technologies.
-                  </p>
-                </div>
-
-                <div className={styles.storyCard}>
-                  <div className={styles.storyNum}>03 // CONTEXT</div>
-                  <h3 className={styles.storyTitle}>Community</h3>
-                  <p className={styles.storyDesc}>
-                    A deep commitment to open-source collaboration, student growth, and continuous lifelong technical learning.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 11. Final Convergence Section */}
-          <section className={styles.finalSection}>
-            <div className="section-container">
-              <div className={styles.finalContent}>
-                <h2 className={styles.finalTitle}>
-                  ARE YOU READY TO EMBARK ON A<br /><span>JOURNEY WITH US?</span>
-                </h2>
-                <p className={styles.aboutBody} style={{ marginBottom: "40px" }}>
-                  Our tech constellation is fully aligned. Step forward into the core engineering team.
-                </p>
-                <a
-                  href="mailto:info@semikolen.com"
-                  className={`${styles.ctaButton} ${styles.primaryCta}`}
-                  style={{ display: "inline-block" }}
-                >
-                  Contact Engineering
-                </a>
-              </div>
-            </div>
-          </section>
-
-          {/* 12. Footer */}
-          <footer className={styles.footer}>
-            <div className="section-container">
-              <div className={styles.footerGrid}>
-                <div className={styles.footerBrand}>
-                  <div className={styles.footerBrandLogo}>SEMIKOLEN</div>
-                  <p className={styles.footerBrandText}>
-                    Fusing high-performance software systems with community educational programs since 2013.
-                  </p>
-                </div>
-                <div>
-                  <div className={styles.footerLinksTitle}>Company</div>
-                  <ul className={styles.footerLinks}>
-                    <li className={styles.footerLink}><a href="#about">About</a></li>
-                    <li className={styles.footerLink}><a href="#divisions">Subsidiaries</a></li>
-                    <li className={styles.footerLink}><a href="#programs">Programs</a></li>
-                  </ul>
-                </div>
-                <div>
-                  <div className={styles.footerLinksTitle}>Social Terminals</div>
-                  <ul className={styles.footerLinks}>
-                    <li className={styles.footerLink}>
-                      <a href="https://www.instagram.com/semikolen_/" target="_blank" rel="noopener noreferrer">Instagram</a>
-                    </li>
-                    <li className={styles.footerLink}>
-                      <a href="https://www.linkedin.com/company/semikolen-finishing-school/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                    </li>
-                    <li className={styles.footerLink}>
-                      <a href="https://x.com" target="_blank" rel="noopener noreferrer">X / Twitter</a>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div className={styles.footerBottom}>
-                <p className={styles.footerBottomText}>
-                  &copy; {new Date().getFullYear()} Semikolen. Awwwards Portfolio Showcase.
-                </p>
-                <p className={styles.footerBottomText}>
-                  Engineered by Antigravity AI using React, Three.js, GSAP and Lenis.
-                </p>
-              </div>
+          {/* Footer inside editorial flow */}
+          <footer className={styles.editorialFooter}>
+            <div className={styles.footerInner}>
+              <p>© {new Date().getFullYear()} Semikolen. Awwwards Portfolio Showcase.</p>
+              <p>Engineered by Antigravity AI using React, Three.js, GSAP and Lenis.</p>
             </div>
           </footer>
-        </>
+
+          {/* Detail overlay removed for simplified product presentation */}
+        </div>
       )}
     </div>
   );
 }
+

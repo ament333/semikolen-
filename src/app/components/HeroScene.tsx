@@ -570,9 +570,9 @@ function SceneContent({
     mouse.current.x += (mouse.current.targetX - mouse.current.x) * 0.08;
     mouse.current.y += (mouse.current.targetY - mouse.current.y) * 0.08;
 
-    // A. Camera response to mouse movement
-    camera.position.x += (mouse.current.x * 1.3 - camera.position.x) * 0.05;
-    camera.position.y += (mouse.current.y * 1.0 + 1.8 - camera.position.y) * 0.05;
+    // A. Camera response to mouse movement (camera parallax disabled)
+    camera.position.x += (0 - camera.position.x) * 0.05;
+    camera.position.y += (1.8 - camera.position.y) * 0.05;
     camera.lookAt(0, 0.45, 0);
 
     // B. Mascot idle breathing, weight shift, and natural cursor awareness

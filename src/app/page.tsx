@@ -7,15 +7,17 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import styles from "./page.module.css";
 import dynamic from "next/dynamic";
-import { BackgroundManager } from "./components/BackgroundManager";
+
 import ContactSection from "./components/ContactSection";
 
 // Dynamically import WebGL Engine and HUD Overlay client-side only
-const SemikolenEngine = dynamic(() => import("./components/SemikolenEngine"), {
+
+
+const SemikolenOverlay = dynamic(() => import("./components/SemikolenOverlay"), {
   ssr: false,
 });
 
-const SemikolenOverlay = dynamic(() => import("./components/SemikolenOverlay"), {
+const CinematicScrollBackground = dynamic(() => import("./components/CinematicScrollBackground"), {
   ssr: false,
 });
 
@@ -221,121 +223,15 @@ const PROJECTS_LIST = [
 
 export default function Home() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [mountEngine, setMountEngine] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const theme = "light";
   const [errorLog, setErrorLog] = useState<string | null>(null);
 
   const [scrollProgress, setScrollProgress] = useState(0);
   const [socialBurst, setSocialBurst] = useState<{ platform: string; trigger: number } | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [physicsActive, setPhysicsActive] = useState(false);
   
   const scrollRef = useRef<number>(0);
   const lenisRef = useRef<any>(null);
-
-  // Scattered 3D Card Stack Showcase Calculations
-  const isShowcaseRange = scrollProgress >= 0.65 && scrollProgress <= 0.80;
-  let showcaseOpacity = 0;
-  if (isShowcaseRange) {
-    if (scrollProgress < 0.67) {
-      showcaseOpacity = (scrollProgress - 0.65) / 0.02;
-    } else if (scrollProgress > 0.78) {
-      showcaseOpacity = (0.80 - scrollProgress) / 0.02;
-    } else {
-      showcaseOpacity = 1;
-    }
-  }
-
-  const N = PROJECTS_LIST.length;
-  const step = 0.15 / N;
-
-  // Peel progress for each card computed outside JSX to avoid compiler issues
-  const peelProgressList = PROJECTS_LIST.map((_, idx) => {
-    const start = 0.65 + idx * step;
-    return Math.min(1, Math.max(0, (scrollProgress - start) / step));
-  });
-
-  let activeProjectIdx = N - 1;
-  for (let i = 0; i < N; i++) {
-    if (peelProgressList[i] === 1) {
-      // already peeled, check next
-    } else {
-      activeProjectIdx = i;
-      break;
-    }
-  }
-
-  const isShowcaseInteractive = showcaseOpacity > 0.1;
-
-  // Magnetic 3D tilt and specular gloss pointer events handler
-  const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const px = x / rect.width;
-    const py = y / rect.height;
-    
-    // Tilt calculations (-10 to 10 deg)
-    const rx = (py - 0.5) * -20;
-    const ry = (px - 0.5) * 20;
-    
-    e.currentTarget.style.setProperty("--rx", `${rx}deg`);
-    e.currentTarget.style.setProperty("--ry", `${ry}deg`);
-    e.currentTarget.style.setProperty("--mx", `${px * 100}%`);
-    e.currentTarget.style.setProperty("--my", `${py * 100}%`);
-  };
-
-  const handleCardMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.currentTarget.style.setProperty("--rx", "0deg");
-    e.currentTarget.style.setProperty("--ry", "0deg");
-    e.currentTarget.style.setProperty("--mx", "50%");
-    e.currentTarget.style.setProperty("--my", "50%");
-  };
-
-  const getCardStyle = (idx: number) => {
-    // Organically scatter cards using deterministic formulas based on idx
-    let baseRotateZ = ((idx * 7) % 9) - 4; // rotation between -4deg and +4deg
-    let baseTranslateX = ((idx * 11) % 17) - 8; // translation X between -8px and +8px
-    let baseTranslateY = ((idx * 13) % 15) - 7; // translation Y between -7px and +7px
-    
-    // Peel offset calculation based on its specific peel progress
-    const peelProgress = peelProgressList[idx];
-    let peelX = 0;
-    let peelY = 0;
-    let peelRotateZ = 0;
-    let opacity = 1 - peelProgress;
-    let zIndex = N - idx;
-    
-    // Determine slide off direction based on index parity (even slide left/up, odd slide right/down)
-    if (idx === N - 1) {
-      // Last card slides straight up
-      peelX = 0;
-      peelY = peelProgress * -150;
-      peelRotateZ = 0;
-    } else if (idx % 2 === 0) {
-      peelX = peelProgress * -120; // percent of card width
-      peelY = peelProgress * -120; // px
-      peelRotateZ = peelProgress * -25;
-    } else {
-      peelX = peelProgress * 120; // percent of card width
-      peelY = peelProgress * 120; // px
-      peelRotateZ = peelProgress * 25;
-    }
-
-    const tx = `calc(${baseTranslateX}px + ${peelX}%)`;
-    const ty = `calc(${baseTranslateY}px + ${peelY}px)`;
-    const rz = `${baseRotateZ + peelRotateZ}deg`;
-    
-    const isCurrentlyActive = activeProjectIdx === idx;
-    const rx = isCurrentlyActive ? 'var(--rx, 0deg)' : '0deg';
-    const ry = isCurrentlyActive ? 'var(--ry, 0deg)' : '0deg';
-
-    return {
-      transform: `translate3d(${tx}, ${ty}, 0px) rotateX(${rx}) rotateY(${ry}) rotateZ(${rz})`,
-      opacity,
-      zIndex,
-    };
-  };
 
   // Sync state to root html element
   useEffect(() => {
@@ -351,17 +247,7 @@ export default function Home() {
     }
   }, [isLoaded]);
 
-  // Delay mounting of the main SemikolenEngine to let the preloader WebGL context fully dispose
-  useEffect(() => {
-    if (isLoaded) {
-      const timer = setTimeout(() => {
-        setMountEngine(true);
-      }, 250);
-      return () => clearTimeout(timer);
-    } else {
-      setMountEngine(false);
-    }
-  }, [isLoaded]);
+
 
   // Global error listener for debugging
   useEffect(() => {
@@ -965,7 +851,7 @@ export default function Home() {
     };
     window.addEventListener("resize", onResize);
 
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
     let frameId: number;
     let loopErrorCount = 0;
 
@@ -974,7 +860,7 @@ export default function Home() {
       frameId = requestAnimationFrame(loop);
 
       try {
-        const elapsed = clock.getElapsedTime();
+        const elapsed = (performance.now() - startTime) * 0.001;
 
         // Camera coordinates
         camera.position.x = tlState.cameraX;
@@ -1097,6 +983,7 @@ export default function Home() {
     if (!isLoaded) return;
 
     const timer = setTimeout(() => {
+      // 2. Global scroll progress mapping
       ScrollTrigger.create({
         trigger: `.${styles.editorialContent}`,
         start: "top top",
@@ -1140,109 +1027,21 @@ export default function Home() {
         </div>
       )}
 
-      {/* Immersive background WebGL Canvas — wrapped in BackgroundManager for stable rendering */}
-      {mountEngine && (
-        <BackgroundManager>
-          <SemikolenEngine
-            theme={theme}
-            scrollRef={scrollRef}
-            scrollProgress={scrollProgress}
-            socialBurst={socialBurst}
-            activeProject={0}
-            onCourseSelect={handleCourseSelect}
-            physicsActive={physicsActive}
-            setPhysicsActive={setPhysicsActive}
-          />
-        </BackgroundManager>
+      {/* Immersive 2D background */}
+      {isLoaded && (
+        <CinematicScrollBackground scrollRef={scrollRef} theme={theme} />
       )}
 
       {/* Holographic HUD Overlay */}
       {isLoaded && (
         <SemikolenOverlay
           theme={theme}
-          setTheme={setTheme}
           scrollProgress={scrollProgress}
           scrollToProgress={scrollToProgress}
         />
       )}
 
-      {/* Split-Screen Parallax Sticky Project Showcase */}
-      {isLoaded && (
-        <div
-          className={`${styles.splitShowcaseContainer} ${isShowcaseRange ? styles.splitShowcaseVisible : ""} ${isShowcaseInteractive ? styles.splitShowcaseInteractive : ""}`}
-          style={{ opacity: showcaseOpacity }}
-        >
-          {/* Left Column: Project details */}
-          <div className={styles.splitShowcaseLeft}>
-            {PROJECTS_LIST.map((proj, idx) => {
-              const isActive = activeProjectIdx === idx;
-              return (
-                <div
-                  key={proj.name}
-                  className={`${styles.projectDetailBlock} ${isActive ? styles.projectDetailActive : ""}`}
-                >
-                  <span className={styles.projectTag}>{proj.tag}</span>
-                  <h2 className={styles.projectTitle}>{proj.name}</h2>
-                  <p className={styles.projectDesc}>{proj.desc}</p>
-                  <button
-                    className={styles.projectCta}
-                    onClick={() => window.open(proj.url, "_blank")}
-                  >
-                    [ EXPLORE REPOSITORY ]
-                  </button>
-                </div>
-              );
-            })}
-          </div>
 
-          {/* Right Column: Scattered 3D Card Stack */}
-          <div className={styles.splitShowcaseRight}>
-            <div className={styles.cardDeck}>
-              {PROJECTS_LIST.map((proj, idx) => {
-                const isCurrentlyActive = activeProjectIdx === idx;
-                const cardStyle = getCardStyle(idx);
-                return (
-                  <div
-                    key={proj.name}
-                    className={`${styles.projectCard} ${isCurrentlyActive ? styles.cardActive : ""}`}
-                    style={cardStyle}
-                    onMouseMove={isCurrentlyActive ? handleCardMouseMove : undefined}
-                    onMouseLeave={isCurrentlyActive ? handleCardMouseLeave : undefined}
-                  >
-                    <div className={styles.cardInner}>
-                      <img
-                        src={proj.img}
-                        alt={proj.name}
-                        className={styles.cardImg}
-                      />
-                      <div className={styles.cardGloss} />
-                    </div>
-                    <div className={styles.cardMetadata}>
-                      <div className={styles.cardMetadataLeft}>
-                        <span>{proj.name}</span>
-                        <span>[v1.0.0]</span>
-                      </div>
-                      <div>{proj.meta}</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Jenga Universal Click Collapse Overlay & Prompt */}
-      {isLoaded && scrollProgress >= 0.50 && scrollProgress <= 0.65 && !physicsActive && (
-        <div 
-          className={styles.jengaPromptOverlay}
-          onClick={() => setPhysicsActive(true)}
-        >
-          <div className={styles.jengaPromptText}>
-            TOUCH ANYWHERE TO BEGIN
-          </div>
-        </div>
-      )}
 
       {/* 1. Cinematic Apple-Launch-Style 3D MacBook Preloader */}
       <div className={`${styles.preloader} ${isLoaded ? styles.preloaderHidden : ""}`}>

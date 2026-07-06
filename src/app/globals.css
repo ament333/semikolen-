@@ -33,10 +33,10 @@
 }
 
 html[data-theme="dark"] {
-  /* Premium Dark Gray Technology Theme */
-  --bg-primary: #1A1F2B;
-  --bg-secondary: #22293B;
-  --bg-tertiary: #2C3345;
+  /* Premium Midnight Carbon Tech Theme */
+  --bg-primary: #050508;
+  --bg-secondary: #0a0b12;
+  --bg-tertiary: #10121d;
   --text-primary: #F7F1E8; /* Warm off-white sand */
   --text-secondary: #7CA7FF; /* Blue highlight */
   --text-tertiary: #3B4257; /* Slate gray */
@@ -61,10 +61,6 @@ html[data-theme="dark"] {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-}
-
-body.is-loaded, body.is-loaded * {
-  cursor: none !important;
 }
 
 html, body {

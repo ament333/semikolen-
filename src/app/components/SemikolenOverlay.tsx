@@ -7,7 +7,6 @@ type Theme = "light" | "dark";
 
 interface SemikolenOverlayProps {
   theme: Theme;
-  setTheme: (t: Theme) => void;
   scrollProgress: number;
   scrollToProgress: (pct: number) => void;
 }
@@ -25,7 +24,6 @@ const SCENES = [
 
 export default function SemikolenOverlay({
   theme,
-  setTheme,
   scrollProgress,
   scrollToProgress,
 }: SemikolenOverlayProps) {
@@ -52,13 +50,6 @@ export default function SemikolenOverlay({
             <span className={styles.statLabel}>CORE LOAD:</span>
             <span className={styles.statVal}>{coreLoad}%</span>
           </div>
-          <button
-            className={styles.themeToggle}
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            aria-label="Toggle visual theme"
-          >
-            {theme === "light" ? "◐ LIGHT_MD" : "◑ DARK_MD"}
-          </button>
         </div>
       </header>
 

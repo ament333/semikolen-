@@ -2571,5 +2571,75 @@
   }
 }
 
+/* ─── Typography Preloader Styles ─── */
+.loaderLogoContainer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 2;
+  color: #3b2a1a; /* Dark warm bronze/brown */
+}
 
+.loaderLogo {
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 12px;
+  opacity: 0;
+  animation: logoPulse 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.loaderTitle {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  margin: 0 0 8px 0;
+  opacity: 0;
+  animation: textFadeUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+  text-transform: uppercase;
+}
+
+.loaderSubtitle {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  margin: 0;
+  color: rgba(59, 42, 26, 0.55);
+  opacity: 0;
+  animation: textFadeUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+  text-transform: uppercase;
+}
+
+@keyframes logoPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+    filter: blur(10px);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes textFadeUp {
+  0% {
+    transform: translateY(15px);
+    opacity: 0;
+    filter: blur(5px);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
 

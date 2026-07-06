@@ -247,10 +247,111 @@ function GlobalAmbientBackground({ theme }: { theme: Theme }) {
 }
 
 // ─── Scene 1: Semicolon Engine & Emergent Streams ────────────────────────────
+// ─── Custom Volumetric Light Beam component ───────────────────────────────
+interface VolumetricBeamProps {
+  scrollRef: React.RefObject<number>;
+  position: [number, number, number];
+  rotation: [number, number, number];
+  scale: [number, number, number];
+  color: THREE.Color;
+  maxOpacity?: number;
+}
+
+function VolumetricBeam({ scrollRef, position, rotation, scale, color, maxOpacity = 0.4 }: VolumetricBeamProps) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
+  
+  useFrame((state) => {
+    const progress = scrollRef.current ?? 0;
+    const time = state.clock.getElapsedTime();
+    
+    const active = progress <= 0.14;
+    if (meshRef.current) {
+      meshRef.current.visible = active;
+    }
+    if (!active) return;
+    
+    // Scale beam opacity: fade in up to 0.08, then fade out before Scene 2 starts (0.12)
+    const beamOpacity = Math.max(0, Math.min(progress / 0.08, 1.0)) * Math.max(0, Math.min((0.13 - progress) / 0.04, 1.0));
+    
+    if (materialRef.current) {
+      materialRef.current.uniforms.uTime.value = time;
+      materialRef.current.uniforms.uOpacity.value = beamOpacity * maxOpacity;
+      materialRef.current.uniforms.uColor.value = color;
+    }
+  });
+
+  const uniforms = useMemo(() => ({
+    uTime: { value: 0 },
+    uColor: { value: color },
+    uOpacity: { value: 0 },
+  }), [color]);
+
+  return (
+    <mesh ref={meshRef} position={position} rotation={rotation} scale={scale}>
+      <cylinderGeometry args={[0.08, 1.8, 16, 24, 8, true]} />
+      <shaderMaterial
+        ref={materialRef}
+        uniforms={uniforms}
+        vertexShader={`
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vPosition;
+          uniform float uTime;
+          void main() {
+            vUv = uv;
+            vNormal = normalize(normalMatrix * normal);
+            
+            // Wobble vertices slightly for ambient fluid feel
+            vec3 pos = position;
+            pos.x += sin(pos.y * 1.5 + uTime * 0.7) * 0.08;
+            pos.z += cos(pos.y * 1.5 + uTime * 0.6) * 0.08;
+            
+            vPosition = pos;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+          }
+        `}
+        fragmentShader={`
+          uniform float uTime;
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vPosition;
+          void main() {
+            // Fade out at ends
+            float edgeFadeY = smoothstep(0.0, 0.15, vUv.y) * smoothstep(1.0, 0.85, vUv.y);
+            
+            // Fresnel edge falloff
+            vec3 viewDir = vec3(0.0, 0.0, 1.0);
+            float dotProduct = dot(normalize(vNormal), viewDir);
+            float fresnel = pow(1.0 - abs(dotProduct), 2.0);
+            
+            // Volumetric dust particles
+            float dust = sin(vPosition.y * 4.0 - uTime * 1.2) * cos(vPosition.x * 3.0 + uTime * 1.0) * 0.5 + 0.5;
+            dust += sin(vPosition.z * 6.0 + uTime * 1.5) * 0.25;
+            dust = max(0.0, dust);
+            
+            float intensity = (fresnel * 0.65 + dust * 0.35) * edgeFadeY * uOpacity;
+            gl_FragColor = vec4(uColor, intensity);
+          }
+        `}
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        side={THREE.DoubleSide}
+      />
+    </mesh>
+  );
+}
+
+// ─── Scene 1: Semicolon Engine & Emergent Streams ────────────────────────────
 function SemicolonEngine({ scrollRef, theme }: { scrollRef: React.RefObject<number>; theme: Theme }) {
   const groupRef = useRef<THREE.Group>(null);
-  const topRef = useRef<THREE.Mesh>(null);
-  const bottomRef = useRef<THREE.Mesh>(null);
+  const topRef = useRef<THREE.Group>(null);
+  const bottomRef = useRef<THREE.Group>(null);
+  const shardRefs = useRef<(THREE.Mesh | null)[]>([]);
+  
   const colors = PALETTES[theme];
 
   const commaCurve = useMemo(() => {
@@ -262,20 +363,94 @@ function SemicolonEngine({ scrollRef, theme }: { scrollRef: React.RefObject<numb
     ]);
   }, []);
 
+  const obsidianMaterial = useMemo(() => {
+    return new THREE.MeshPhysicalMaterial({
+      color: theme === "dark" ? new THREE.Color("#05080c") : new THREE.Color("#dcd8d0"),
+      roughness: 0.04,
+      metalness: 0.25,
+      transmission: 0.88,
+      thickness: 1.8,
+      ior: 1.65,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.02,
+      attenuationColor: theme === "dark" ? new THREE.Color("#3c6eb4") : new THREE.Color("#b4845c"),
+      attenuationDistance: 0.4,
+      transparent: true,
+      opacity: 1.0,
+      envMapIntensity: 2.0,
+    });
+  }, [theme]);
+
+  const coreMaterial = useMemo(() => {
+    return new THREE.MeshStandardMaterial({
+      color: colors.systems,
+      emissive: colors.systems,
+      emissiveIntensity: theme === "dark" ? 2.5 : 1.2,
+      roughness: 0.1,
+      metalness: 0.9,
+    });
+  }, [colors, theme]);
+
+  const shards = useMemo(() => {
+    const arr = [];
+    for (let i = 0; i < 15; i++) {
+      const radius = 1.8 + Math.random() * 2.2;
+      const angle = (i / 15) * Math.PI * 2 + Math.random() * 0.4;
+      const y = (Math.random() - 0.5) * 3.5;
+      const scale = 0.06 + Math.random() * 0.12;
+      const speed = 0.05 + Math.random() * 0.2;
+      arr.push({ radius, angle, y, scale, speed });
+    }
+    return arr;
+  }, []);
+
   useFrame((state) => {
     const progress = scrollRef.current ?? 0;
     const time = state.clock.getElapsedTime();
 
-    // Semicolon splits open vertically as user scrolls
+    // Semicolon splits open vertically and horizontally as user scrolls
     const splitT = Math.min(progress / 0.12, 1.0);
     const verticalOffset = THREE.MathUtils.lerp(0.8, 2.5, splitT);
+    const horizontalOffset = THREE.MathUtils.lerp(0.0, 0.4, splitT);
+    const depthOffset = THREE.MathUtils.lerp(0.0, 0.5, splitT);
 
-    if (topRef.current) topRef.current.position.y = verticalOffset;
-    if (bottomRef.current) bottomRef.current.position.y = -verticalOffset;
+    if (topRef.current) {
+      topRef.current.position.set(horizontalOffset, verticalOffset, -depthOffset);
+      topRef.current.rotation.y = time * 0.2 + progress * Math.PI * 0.8;
+      topRef.current.rotation.x = Math.sin(time * 0.3) * 0.05;
+    }
+    if (bottomRef.current) {
+      bottomRef.current.position.set(-horizontalOffset, -verticalOffset, depthOffset);
+      bottomRef.current.rotation.y = -time * 0.15 - progress * Math.PI * 0.8;
+      bottomRef.current.rotation.x = Math.cos(time * 0.3) * 0.05;
+    }
+
+    // Animate floating crystal shards
+    shards.forEach((shard, idx) => {
+      const mesh = shardRefs.current[idx];
+      if (mesh) {
+        // Shards orbit slower or faster depending on scroll
+        const scrollOrbitFactor = 1.0 + progress * 5.0;
+        const curAngle = shard.angle + time * shard.speed * scrollOrbitFactor;
+        mesh.position.x = Math.sin(curAngle) * shard.radius;
+        mesh.position.z = Math.cos(curAngle) * shard.radius;
+        mesh.position.y = shard.y + Math.sin(time * 0.4 + shard.angle) * 0.3;
+        mesh.rotation.x = time * 0.15 + idx;
+        mesh.rotation.y = time * 0.22 + idx;
+        
+        // Dissolve shards slightly past Scene 1
+        if (progress > 0.12) {
+          const fade = Math.max(0, 1 - (progress - 0.12) / 0.06);
+          mesh.scale.setScalar(shard.scale * fade);
+        } else {
+          mesh.scale.setScalar(shard.scale);
+        }
+      }
+    });
 
     if (groupRef.current) {
-      groupRef.current.rotation.y = time * 0.15 + progress * Math.PI * 1.5;
-      groupRef.current.rotation.z = Math.sin(time * 0.5) * 0.05;
+      groupRef.current.rotation.y = time * 0.05 + progress * Math.PI * 0.5;
+      groupRef.current.rotation.z = Math.sin(time * 0.2) * 0.03;
 
       // Scale down and dissolve in scene 2, re-scale in scene 5 (Courses) and scene 8 (Portal)
       if (progress > 0.12 && progress < 0.22) {
@@ -291,7 +466,6 @@ function SemicolonEngine({ scrollRef, theme }: { scrollRef: React.RefObject<numb
       } else if (progress > 0.65 && progress < 0.90) {
         groupRef.current.scale.setScalar(0.001);
       } else if (progress >= 0.90) {
-        // Keep hidden in portal mode to avoid overlaying blue spheres and curved comma lines
         groupRef.current.scale.setScalar(0.001);
       } else {
         groupRef.current.scale.setScalar(1.0);
@@ -301,34 +475,76 @@ function SemicolonEngine({ scrollRef, theme }: { scrollRef: React.RefObject<numb
 
   return (
     <group ref={groupRef} name="Semicolon">
-      {/* Top Dot */}
-      <mesh ref={topRef} position={[0, 0.8, 0]}>
-        <sphereGeometry args={[0.55, 32, 32]} />
-        <meshStandardMaterial
-          color={colors.systems}
-          roughness={0.1}
-          metalness={0.9}
-          emissive={colors.systems}
-          emissiveIntensity={0.25}
-        />
-      </mesh>
+      {/* Volumetric light beams piercing through the split rift */}
+      <VolumetricBeam
+        scrollRef={scrollRef}
+        position={[0, 0, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={[1, 1, 1]}
+        color={colors.systems}
+        maxOpacity={theme === "dark" ? 0.35 : 0.18}
+      />
+      <VolumetricBeam
+        scrollRef={scrollRef}
+        position={[0, 0.2, -0.2]}
+        rotation={[Math.PI / 2, -0.3, 0]}
+        scale={[0.7, 0.7, 0.8]}
+        color={colors.futures}
+        maxOpacity={theme === "dark" ? 0.22 : 0.12}
+      />
+      <VolumetricBeam
+        scrollRef={scrollRef}
+        position={[0, -0.2, 0.2]}
+        rotation={[Math.PI / 2, 0.3, 0]}
+        scale={[0.7, 0.7, 0.8]}
+        color={colors.context}
+        maxOpacity={theme === "dark" ? 0.22 : 0.12}
+      />
 
-      {/* Comma */}
+      {/* Orbiting Obsidian Glass Shards */}
+      {shards.map((shard, idx) => (
+        <mesh
+          key={idx}
+          ref={(el) => {
+            shardRefs.current[idx] = el;
+          }}
+          geometry={new THREE.IcosahedronGeometry(1, 0)}
+          material={obsidianMaterial}
+        />
+      ))}
+
+      {/* Top Dot: Glass-jacketed energy core */}
+      <group ref={topRef} position={[0, 0.8, 0]}>
+        {/* Core glowing element */}
+        <mesh material={coreMaterial}>
+          <icosahedronGeometry args={[0.35, 1]} />
+        </mesh>
+        {/* Outer refracting obsidian glass jacket */}
+        <mesh material={obsidianMaterial}>
+          <icosahedronGeometry args={[0.62, 1]} />
+        </mesh>
+      </group>
+
+      {/* Bottom Comma: Glass-jacketed energy core */}
       <group ref={bottomRef} position={[0, -0.8, 0]}>
-        <mesh>
-          <sphereGeometry args={[0.55, 32, 32]} />
-          <meshStandardMaterial
-            color={colors.systems}
-            roughness={0.1}
-            metalness={0.9}
-            emissive={colors.systems}
-            emissiveIntensity={0.25}
-          />
-        </mesh>
-        <mesh position={[0, 0.05, 0]}>
-          <tubeGeometry args={[commaCurve, 16, 0.065, 8, false]} />
-          <meshStandardMaterial color={colors.systems} roughness={0.1} metalness={0.9} />
-        </mesh>
+        <group position={[0, 0, 0]}>
+          <mesh material={coreMaterial}>
+            <icosahedronGeometry args={[0.35, 1]} />
+          </mesh>
+          <mesh material={obsidianMaterial}>
+            <icosahedronGeometry args={[0.62, 1]} />
+          </mesh>
+        </group>
+        
+        {/* Curved comma tail */}
+        <group position={[0, 0.05, 0]}>
+          <mesh material={coreMaterial}>
+            <tubeGeometry args={[commaCurve, 16, 0.045, 8, false]} />
+          </mesh>
+          <mesh material={obsidianMaterial}>
+            <tubeGeometry args={[commaCurve, 16, 0.11, 12, false]} />
+          </mesh>
+        </group>
       </group>
     </group>
   );
@@ -1599,9 +1815,9 @@ function ProjectUniverses({
 
   // Coordinates of micro-universes
   const projectCoords = useMemo(() => [
-    { name: "Kenya Platform", pos: new THREE.Vector3(-8, 3, -15), desc: "Comprehensive government telemetry portal.", img: "/image/8nt7gHCUl1WHFY9fK2OGagktandiiIBnmwskzlFb88uMrefTJJVU1DjEDGN_9UA48LM1lkDr3bwHCzWbmcf-W1BLD42x1E5y97gl74bLJKL_ZnqpYu-uCmol3rw5EyF0cn2bqOHnjGBd7TPmLwxw0G_msuYyRbhhfIvWFltV_KnUGPAZxVogX9Ygg0kL2xXd.jpg" },
-    { name: "Suprabhaadam Portal", pos: new THREE.Vector3(8, -2, -30), desc: "High-scale real-time publishing dashboard.", img: "/image/G5OX51EENn6qUPKPsSqiO4_W3XZ6korFQ9mumE5r2r4dw70E2FqECJ1QXE9N0C-xe1OeYcqshG4YFAPO7y4x6ae1L1yjL2ZfD8U8PsRxcGRvRBGYk0N4jPTc4bY48RM90N0PMfH_N5MbmnpKjiGjFmfUdLocJJFj0TZQadQIrmGzvo_Wd1r4ybxe9qioPBwE.jpg" },
-    { name: "Mars Explorer HUD", pos: new THREE.Vector3(-4, -4, -45), desc: "Interactive robotics navigation simulator.", img: "/image/JxA1z2vqABim2FDQQHQYJbHks579c5at7C0G1OBwT52-OJ0lF1asrmRhlvhgWswYv0TtS3D2y6bzPJZ0NYCy_r7tIe0k00kc-apNEGTmNE61zw9ECWOJ1YmLCprEapaLAKV87D-LsKEbH-xhw7JoaWpn_PPxH-K2ReO4nq6kdsj2RPV1zNpggv353fi7XyxO.jpg" },
+    { name: "Kenya Platform", pos: new THREE.Vector3(-8, 3, -15), desc: "Comprehensive government telemetry portal.", img: "/image/webp/ezgif-frame-015.webp" },
+    { name: "Suprabhaadam Portal", pos: new THREE.Vector3(8, -2, -30), desc: "High-scale real-time publishing dashboard.", img: "/image/webp/ezgif-frame-030.webp" },
+    { name: "Mars Explorer HUD", pos: new THREE.Vector3(-4, -4, -45), desc: "Interactive robotics navigation simulator.", img: "/image/webp/ezgif-frame-045.webp" },
   ], []);
 
   const textures = useMemo(() => {
@@ -2155,13 +2371,7 @@ function CameraPathController({
       }
     }
 
-    // Subtle parallax offset based on pointer coordinates
-    const px = pointer.x * 0.75;
-    const py = pointer.y * 0.75;
-    targetPos.x += px;
-    targetPos.y += py;
-    targetLook.x += px * 0.5;
-    targetLook.y += py * 0.5;
+    // Subtle parallax offset based on pointer coordinates (disabled)
 
     camera.position.lerp(targetPos, 0.06);
 
@@ -2761,11 +2971,11 @@ export default function SemikolenEngine({
         <Canvas
           shadows
           camera={{ position: [0, 0, 15], fov: 45, near: 0.5, far: 600 }}
-          style={{ background: theme === "dark" ? "#080808" : "#FAF5EF" }}
+          style={{ background: "transparent" }}
           gl={{ antialias: true, powerPreference: "high-performance" }}
           dpr={[1, 2]}
         >
-          <fogExp2 attach="fog" args={[theme === "dark" ? "#080808" : "#FAF5EF", 0.012]} />
+          <fogExp2 attach="fog" args={[theme === "dark" ? "#050508" : "#FAF5EF", 0.012]} />
 
           {/* Minimalist Studio & Spotlight lighting layout */}
           <ambientLight intensity={theme === "dark" ? 0.08 : 0.6} color={theme === "dark" ? "#100D0B" : "#FFF8F2"} />

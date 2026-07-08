@@ -12,14 +12,15 @@ interface SemikolenOverlayProps {
 }
 
 const SCENES = [
-  { name: "ABOUT", range: [0, 0.12] },
-  { name: "ENGINEERING", range: [0.12, 0.25] },
-  { name: "INTELLIGENCE", range: [0.25, 0.38] },
-  { name: "EDUCATION", range: [0.38, 0.50] },
-  { name: "REACTOR", range: [0.50, 0.65] },
-  { name: "PROJECTS", range: [0.65, 0.80] },
-  { name: "SYNAPSE", range: [0.80, 0.90] },
-  { name: "PORTAL", range: [0.90, 1.0] },
+  { name: "ABOUT", range: [0, 0.11] },
+  { name: "ENGINEERING", range: [0.11, 0.22] },
+  { name: "INTELLIGENCE", range: [0.22, 0.33] },
+  { name: "EDUCATION", range: [0.33, 0.44] },
+  { name: "REACTOR", range: [0.44, 0.55] },
+  { name: "SUBSIDIARIES", range: [0.55, 0.70] },
+  { name: "PROJECTS", range: [0.70, 0.82] },
+  { name: "SYNAPSE", range: [0.82, 0.91] },
+  { name: "PORTAL", range: [0.91, 1.0] },
 ];
 
 export default function SemikolenOverlay({

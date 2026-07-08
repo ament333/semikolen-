@@ -21,6 +21,18 @@ const CinematicScrollBackground = dynamic(() => import("./components/CinematicSc
   ssr: false,
 });
 
+const SubsidiarySpine = dynamic(() => import("../components/SubsidiarySpine"), {
+  ssr: false,
+});
+
+const HeroSection = dynamic(() => import("./components/HeroSection"), {
+  ssr: false,
+});
+
+const AboutHorizontalSection = dynamic(() => import("./components/AboutHorizontalSection"), {
+  ssr: false,
+});
+
 // Register ScrollTrigger client-side
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -227,11 +239,34 @@ export default function Home() {
   const [errorLog, setErrorLog] = useState<string | null>(null);
 
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [socialBurst, setSocialBurst] = useState<{ platform: string; trigger: number } | null>(null);
   const [scrolled, setScrolled] = useState(false);
   
   const scrollRef = useRef<number>(0);
   const lenisRef = useRef<any>(null);
+
+  const preloaderCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const preloaderTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const preloaderFinishedRef = useRef(false);
+
+  const skipIntro = () => {
+    preloaderFinishedRef.current = true;
+    if (preloaderTimelineRef.current) {
+      preloaderTimelineRef.current.kill();
+    }
+    setIsLoaded(true);
+  };
+
+  // Keyboard shortcut: press Space to skip intro
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.code === "Space" && !isLoaded) {
+        e.preventDefault();
+        skipIntro();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isLoaded]);
 
   // Sync state to root html element
   useEffect(() => {
@@ -246,8 +281,6 @@ export default function Home() {
       document.body.classList.remove("is-loaded");
     }
   }, [isLoaded]);
-
-
 
   // Global error listener for debugging
   useEffect(() => {
@@ -265,99 +298,7 @@ export default function Home() {
     };
   }, []);
 
-  // References for WebGL Canvases
-  const preloaderCanvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  // Mouse coords
-  const mouse = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
-  const introFinished = useRef(false);
-  const introTimeline = useRef<gsap.core.Timeline | null>(null);
-
-  // Skip intro
-  const skipIntro = () => {
-    introFinished.current = true;
-    if (introTimeline.current) {
-      introTimeline.current.kill();
-    }
-    setIsLoaded(true);
-  };
-
-  // Keyboard shortcut: press Space to skip intro
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === "Space" && !isLoaded) {
-        e.preventDefault();
-        skipIntro();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isLoaded]);
-
-  // Lenis Scroll Setup
-  useEffect(() => {
-    if (!isLoaded) return;
-    const lenis = new Lenis({
-      duration: 1.4,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-    });
-
-    const onScroll = () => {
-      ScrollTrigger.update();
-      setScrolled(window.scrollY > 40);
-    };
-
-    lenis.on("scroll", onScroll);
-
-    const updateLenis = (time: number) => {
-      lenis.raf(time);
-      requestAnimationFrame(updateLenis);
-    };
-    requestAnimationFrame(updateLenis);
-
-    return () => {
-      lenis.destroy();
-    };
-  }, [isLoaded]);
-
-  // Hover listeners for links and interactive elements
-  useEffect(() => {
-    if (!isLoaded) return;
-
-    const addHoverClass = () => document.body.classList.add("hovering-link");
-    const removeHoverClass = () => document.body.classList.remove("hovering-link");
-
-    const setupInteractiveHover = () => {
-      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalBtn, .courseTag, [onClick]");
-      interactiveEls.forEach((el) => {
-        el.addEventListener("mouseenter", addHoverClass);
-        el.addEventListener("mouseleave", removeHoverClass);
-      });
-    };
-    setTimeout(setupInteractiveHover, 1000);
-
-    return () => {
-      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalBtn, .courseTag, [onClick]");
-      interactiveEls.forEach((el) => {
-        el.removeEventListener("mouseenter", addHoverClass);
-        el.removeEventListener("mouseleave", removeHoverClass);
-      });
-    };
-  }, [isLoaded]);
-
-  // Navbar Scroll shrink tracker
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Full-Screen 3D Typography Logo Reveal Sequence (WebGL)
+  // Full-Screen 3D Typography Logo Reveal Sequence (WebGL Preloader)
   useEffect(() => {
     if (!preloaderCanvasRef.current || isLoaded) return;
 
@@ -379,7 +320,7 @@ export default function Home() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0xf5efe6, 1);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     // Lighting config (Premium warm studio)
     const ambientLight = new THREE.AmbientLight(0xfff8ee, 0.7);
@@ -806,7 +747,7 @@ export default function Home() {
         skipIntro();
       },
     });
-    introTimeline.current = timeline;
+    preloaderTimelineRef.current = timeline;
 
     // Phase 1: Particles swarm drift
     timeline.to(tlState, { particlesProgress: 1.0, duration: 1.0, ease: "power1.inOut" });
@@ -826,13 +767,15 @@ export default function Home() {
     timeline.to(tlState, { suffixIoVal: 1.0, logoShiftX: -0.7, cameraX: 0.35, duration: 0.8, ease: "power2.out" });
     timeline.to(tlState, { suffixIoVal: 0.0, duration: 0.5, ease: "power2.in" }, "+=0.4");
 
+    // Phase 8: Morph AI suffix
     timeline.to(tlState, { suffixAiVal: 1.0, logoShiftX: -0.9, cameraX: 0.45, duration: 0.8, ease: "power2.out" });
     timeline.to(tlState, { suffixAiVal: 0.0, duration: 0.5, ease: "power2.in" }, "+=0.4");
 
+    // Phase 9: Morph ORG suffix
     timeline.to(tlState, { suffixOrgVal: 1.0, logoShiftX: -1.2, cameraX: 0.6, duration: 0.8, ease: "power2.out" });
     timeline.to(tlState, { suffixOrgVal: 0.0, logoShiftX: 0.0, cameraX: 0.0, duration: 0.7, ease: "power2.inOut" }, "+=0.4");
 
-    // Phase 8: Transition zoom into "O" portal
+    // Phase 10: Transition zoom into "O" portal
     timeline.to(tlState, {
       zoomProgress: 1.0,
       cameraX: 2.4,
@@ -851,16 +794,16 @@ export default function Home() {
     };
     window.addEventListener("resize", onResize);
 
-    const startTime = performance.now();
+    const clock = new THREE.Clock();
     let frameId: number;
     let loopErrorCount = 0;
 
     const loop = () => {
-      if (introFinished.current) return;
+      if (preloaderFinishedRef.current) return;
       frameId = requestAnimationFrame(loop);
 
       try {
-        const elapsed = (performance.now() - startTime) * 0.001;
+        const elapsed = clock.getElapsedTime();
 
         // Camera coordinates
         camera.position.x = tlState.cameraX;
@@ -978,12 +921,64 @@ export default function Home() {
     };
   }, [isLoaded]);
 
-  // 5. Setup Scroll progress mapping to state and ref
+  // Lenis Scroll Setup
   useEffect(() => {
     if (!isLoaded) return;
+    const lenis = new Lenis({
+      duration: 1.4,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+    });
 
+    const onScroll = () => {
+      ScrollTrigger.update();
+      setScrolled(window.scrollY > 40);
+    };
+
+    lenis.on("scroll", onScroll);
+    lenisRef.current = lenis;
+
+    const updateLenis = (time: number) => {
+      lenis.raf(time);
+      requestAnimationFrame(updateLenis);
+    };
+    requestAnimationFrame(updateLenis);
+
+    return () => {
+      lenis.destroy();
+    };
+  }, [isLoaded]);
+
+  // Hover listeners for links and interactive elements
+  useEffect(() => {
+    if (!isLoaded) return;
+    const addHoverClass = () => document.body.classList.add("hovering-link");
+    const removeHoverClass = () => document.body.classList.remove("hovering-link");
+
+    const setupInteractiveHover = () => {
+      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalBtn, .courseTag, [onClick]");
+      interactiveEls.forEach((el) => {
+        el.addEventListener("mouseenter", addHoverClass);
+        el.addEventListener("mouseleave", removeHoverClass);
+      });
+    };
+    setTimeout(setupInteractiveHover, 1000);
+
+    return () => {
+      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalBtn, .courseTag, [onClick]");
+      interactiveEls.forEach((el) => {
+        el.removeEventListener("mouseenter", addHoverClass);
+        el.removeEventListener("mouseleave", removeHoverClass);
+      });
+    };
+  }, [isLoaded]);
+
+  // Setup Scroll progress mapping to state and ref
+  useEffect(() => {
+    if (!isLoaded) return;
     const timer = setTimeout(() => {
-      // 2. Global scroll progress mapping
       ScrollTrigger.create({
         trigger: `.${styles.editorialContent}`,
         start: "top top",
@@ -1014,10 +1009,6 @@ export default function Home() {
     }
   };
 
-  const handleCourseSelect = (name: string) => {
-    // No-op for selection overlay panel as per simplified redesign
-  };
-
   return (
     <div className={styles.pageWrapper}>
       {errorLog && (
@@ -1027,176 +1018,114 @@ export default function Home() {
         </div>
       )}
 
-      {/* Immersive 2D background */}
-      {isLoaded && (
-        <CinematicScrollBackground scrollRef={scrollRef} theme={theme} />
-      )}
-
-      {/* Holographic HUD Overlay */}
-      {isLoaded && (
-        <SemikolenOverlay
-          theme={theme}
-          scrollProgress={scrollProgress}
-          scrollToProgress={scrollToProgress}
-        />
-      )}
-
-
-
       {/* 1. Cinematic Apple-Launch-Style 3D MacBook Preloader */}
-      <div className={`${styles.preloader} ${isLoaded ? styles.preloaderHidden : ""}`}>
-        <canvas ref={preloaderCanvasRef} className={styles.preloaderCanvas} />
-        {!isLoaded && (
+      {!isLoaded && (
+        <div className={styles.preloader}>
+          <canvas ref={preloaderCanvasRef} className={styles.preloaderCanvas} />
           <button onClick={skipIntro} className={styles.skipButton}>
             Skip Intro
           </button>
-        )}
-      </div>
-
-
-
-      {/* Spaced Editorial Text Content Overlay */}
-      {isLoaded && (
-        <div className={styles.editorialContent}>
-          {/* Section 1: ABOUT (0.00 - 0.12) */}
-          <section className={styles.editorialSection} style={{ position: "relative" }}>
-            <div className={styles.heroGlowBackdrop} />
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>01</div>
-              <div className={styles.metaLabel}>ABOUT SEMIKOLEN</div>
-              <h1 className={styles.heroMainTitle}>
-                <span className={styles.textLine}>INNOVATIVE</span>
-                <span className={styles.textLine}>COLLABORATIVE</span>
-                <span className={styles.textLine}>
-                  SEMIKOLEN <span className={styles.sinceYear}>SINCE 2013</span>
-                </span>
-              </h1>
-              <p className={styles.editorialParagraph}>
-                At Semikolen, we are at the forefront of innovation in the realm of software engineering. We house a diverse portfolio of subsidiaries, each specializing in unique aspects of technology.
-              </p>
-              <p className={styles.editorialParagraph}>
-                We can help you navigate the ever-evolving landscape with our diverse expertise and innovative solutions.
-              </p>
-              <div className={styles.scrollIndicator}>
-                <span>SCROLL TO ENTER INDEX</span>
-                <div className={styles.indicatorLine} />
-              </div>
-            </div>
-          </section>
-
-          {/* Section 2: SEMIKOLEN.IO (0.12 - 0.25) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>02</div>
-              <div className={styles.metaLabel}>SOFTWARE POWERHOUSE // PILLAR I</div>
-              <h1 className={styles.massiveTitle}>SEMIKOLEN.IO</h1>
-              <p className={styles.editorialParagraph}>
-                Is our dedicated software engineering company, where we harness the power of code to create cutting-edge solutions. From bespoke applications to scalable software systems, SemiKolen.io is where the future is coded.
-              </p>
-            </div>
-          </section>
-
-          {/* Section 3: SEMIKOLEN.AI (0.25 - 0.38) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>03</div>
-              <div className={styles.metaLabel}>NEURAL INTELLIGENCE // PILLAR II</div>
-              <h1 className={styles.massiveTitle}>SEMIKOLEN.AI</h1>
-              <p className={styles.editorialParagraph}>
-                Leveraging the potential of Artificial Intelligence, SemiKolen.ai pioneers advancements in machine learning, natural language processing, and data analytics. Our AI-driven solutions are designed to transform industries and redefine possibilities.
-              </p>
-            </div>
-          </section>
-
-          {/* Section 4: SEMIKOLEN.ORG (0.38 - 0.50) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>04</div>
-              <div className={styles.metaLabel}>DIGITAL EDUCATION // PILLAR III</div>
-              <h1 className={styles.massiveTitle}>SEMIKOLEN.ORG</h1>
-              <p className={styles.editorialParagraph}>
-                Empowering the next generation of tech enthusiasts, SemiKolen.org serves as our training institute. Here, we nurture talent, providing hands-on learning experiences and industry-relevant education. We believe in shaping future leaders in the tech landscape.
-              </p>
-            </div>
-          </section>
-
-          {/* Section 5: REACTOR (0.50 - 0.65) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>05</div>
-              <div className={styles.metaLabel}>(COURSES)</div>
-              <h1 className={styles.massiveTitle}>REACTOR</h1>
-              <p className={styles.editorialParagraph}>
-                AT SEMIKOLEN.ORG, OUR VISION IS TO BE A DRIVING FORCE IN THE TECHNOLOGICAL EVOLUTION. WE STRIVE TO PUSH BOUNDARIES, INSPIRE INNOVATION, AND CONTRIBUTE TO A FUTURE WHERE TECHNOLOGY ENHANCES LIVES.
-              </p>
-              <p className={styles.editorialParagraphSub}>
-                [ HOVER AND CLICK THE GLOWING BLOCKS IN THE 3D JENGA TOWER TO EXPLORE AND COLLAPSE THE COURSE MODULES ]
-              </p>
-            </div>
-          </section>
-
-          {/* Section 6: PROJECTS (0.65 - 0.78) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>06</div>
-              <div className={styles.metaLabel}>PRODUCTION SANDBOXES // DEMOS</div>
-              <h1 className={styles.massiveTitle}>LATEST PROJECTS</h1>
-              <p className={styles.editorialParagraph}>
-                Discover some of our latest professional projects and see for yourself what we can build on concrete systems.
-              </p>
-              <div className={styles.projectList}>
-                <div className={styles.projectItem}>
-                  <strong>KENYA PLATFORM</strong> — Comprehensive government telemetry portal.
-                </div>
-                <div className={styles.projectItem}>
-                  <strong>SUPRABHAADAM PORTAL</strong> — High-scale real-time publishing dashboard.
-                </div>
-                <div className={styles.projectItem}>
-                  <strong>MARS EXPLORER HUD</strong> — Interactive robotics navigation simulator.
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 7: SYNAPSE (0.78 - 0.88) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>07</div>
-              <div className={styles.metaLabel}>MISSION THESIS // CORE VALUES</div>
-              <h1 className={styles.massiveTitle}>CONVERGENCE</h1>
-              <div className={styles.thesisGrid}>
-                <div className={styles.thesisCard}>
-                  <div className={styles.thesisNum}>01 // SYSTEMS</div>
-                  <h3>Expertise</h3>
-                  <p>Decades of combined experience in software engineering, AI algorithms, and digital education models.</p>
-                </div>
-                <div className={styles.thesisCard}>
-                  <div className={styles.thesisNum}>02 // FUTURES</div>
-                  <h3>Innovation</h3>
-                  <p>We stay ahead of the curve by aggressively adopting, training, and building inside emerging Web3 and ML technologies.</p>
-                </div>
-                <div className={styles.thesisCard}>
-                  <div className={styles.thesisNum}>03 // CONTEXT</div>
-                  <h3>Community</h3>
-                  <p>A deep commitment to open-source collaboration, student growth, and continuous lifelong technical learning.</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 8: PORTAL (0.88 - 1.00) */}
-          <ContactSection theme={theme} />
-
-          {/* Footer inside editorial flow */}
-          <footer className={styles.editorialFooter}>
-            <div className={styles.footerInner}>
-              <p>© {new Date().getFullYear()} Semikolen. Awwwards Portfolio Showcase.</p>
-              <p>Engineered by Antigravity AI using React, Three.js, GSAP and Lenis.</p>
-            </div>
-          </footer>
-
-          {/* Detail overlay removed for simplified product presentation */}
         </div>
+      )}
+
+      {isLoaded && (
+        <>
+          {/* Immersive 2D background */}
+          <CinematicScrollBackground scrollRef={scrollRef} theme={theme} />
+
+          {/* Holographic HUD Overlay */}
+          <SemikolenOverlay
+            theme={theme}
+            scrollProgress={scrollProgress}
+            scrollToProgress={scrollToProgress}
+          />
+
+          {/* Premium Typography Hero Section */}
+          <HeroSection />
+
+          {/* Spaced Editorial Text Content Overlay */}
+          <div className={styles.editorialContent}>
+            <AboutHorizontalSection />
+
+            {/* Section 5: REACTOR (0.50 - 0.65) */}
+            <section className={styles.editorialSection}>
+              <div className={styles.sectionInner}>
+                <div className={styles.massiveNumber}>05</div>
+                <div className={styles.metaLabel}>(COURSES)</div>
+                <h1 className={styles.massiveTitle}>REACTOR</h1>
+                <p className={styles.editorialParagraph}>
+                  AT SEMIKOLEN.ORG, OUR VISION IS TO BE A DRIVING FORCE IN THE TECHNOLOGICAL EVOLUTION. WE STRIVE TO PUSH BOUNDARIES, INSPIRE INNOVATION, AND CONTRIBUTE TO A FUTURE WHERE TECHNOLOGY ENHANCES LIVES.
+                </p>
+                <p className={styles.editorialParagraphSub}>
+                  [ HOVER AND CLICK THE GLOWING BLOCKS IN THE 3D JENGA TOWER TO EXPLORE AND COLLAPSE THE COURSE MODULES ]
+                </p>
+              </div>
+            </section>
+
+            {/* Section 6: SUBSIDIARIES (0.55 - 0.70) */}
+            <SubsidiarySpine theme={theme} />
+
+            {/* Section 7: PROJECTS (0.70 - 0.82) */}
+            <section className={styles.editorialSection}>
+              <div className={styles.sectionInner}>
+                <div className={styles.massiveNumber}>07</div>
+                <div className={styles.metaLabel}>PRODUCTION SANDBOXES // DEMOS</div>
+                <h1 className={styles.massiveTitle}>LATEST PROJECTS</h1>
+                <p className={styles.editorialParagraph}>
+                  Discover some of our latest professional projects and see for yourself what we can build on concrete systems.
+                </p>
+                <div className={styles.projectList}>
+                  <div className={styles.projectItem}>
+                    <strong>KENYA PLATFORM</strong> — Comprehensive government telemetry portal.
+                  </div>
+                  <div className={styles.projectItem}>
+                    <strong>SUPRABHAADAM PORTAL</strong> — High-scale real-time publishing dashboard.
+                  </div>
+                  <div className={styles.projectItem}>
+                    <strong>MARS EXPLORER HUD</strong> — Interactive robotics navigation simulator.
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Section 8: SYNAPSE (0.82 - 0.91) */}
+            <section className={styles.editorialSection}>
+              <div className={styles.sectionInner}>
+                <div className={styles.massiveNumber}>08</div>
+                <div className={styles.metaLabel}>MISSION THESIS // CORE VALUES</div>
+                <h1 className={styles.massiveTitle}>CONVERGENCE</h1>
+                <div className={styles.thesisGrid}>
+                  <div className={styles.thesisCard}>
+                    <div className={styles.thesisNum}>01 // SYSTEMS</div>
+                    <h3>Expertise</h3>
+                    <p>Decades of combined experience in software engineering, AI algorithms, and digital education models.</p>
+                  </div>
+                  <div className={styles.thesisCard}>
+                    <div className={styles.thesisNum}>02 // FUTURES</div>
+                    <h3>Innovation</h3>
+                    <p>We stay ahead of the curve by aggressively adopting, training, and building inside emerging Web3 and ML technologies.</p>
+                  </div>
+                  <div className={styles.thesisCard}>
+                    <div className={styles.thesisNum}>03 // CONTEXT</div>
+                    <h3>Community</h3>
+                    <p>A deep commitment to open-source collaboration, student growth, and continuous lifelong technical learning.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Section 8: PORTAL (0.88 - 1.00) */}
+            <ContactSection theme={theme} />
+
+            {/* Footer inside editorial flow */}
+            <footer className={styles.editorialFooter}>
+              <div className={styles.footerInner}>
+                <p>© {new Date().getFullYear()} Semikolen. Awwwards Portfolio Showcase.</p>
+                <p>Engineered by Antigravity AI using React, Three.js, GSAP and Lenis.</p>
+              </div>
+            </footer>
+          </div>
+        </>
       )}
     </div>
   );

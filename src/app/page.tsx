@@ -25,9 +25,7 @@ const ShowcaseGallery = dynamic(() => import("../components/sections/ShowcaseGal
   ssr: false,
 });
 
-const HeroSection = dynamic(() => import("./components/HeroSection"), {
-  ssr: false,
-});
+import HeroSection from "./components/HeroSection";
 
 const AboutHorizontalSection = dynamic(() => import("./components/AboutHorizontalSection"), {
   ssr: false,
@@ -259,7 +257,7 @@ export default function Home() {
 
   const [scrollProgress, setScrollProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
-  const [appReady, setAppReady] = useState(false);
+  const [showPreloader, setShowPreloader] = useState(true);
   
   const scrollRef = useRef<number>(0);
   const lenisRef = useRef<any>(null);
@@ -269,26 +267,17 @@ export default function Home() {
   const preloaderFinishedRef = useRef(false);
 
   const skipIntro = () => {
+    if (preloaderFinishedRef.current) return;
     preloaderFinishedRef.current = true;
     if (preloaderTimelineRef.current) {
       preloaderTimelineRef.current.kill();
     }
     setIsLoaded(true);
     
-    // Wait for the dynamically imported components to mount and paint
-    requestAnimationFrame(() => {
-      // Force scroll reset instantly
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-      if (lenisRef.current) {
-        lenisRef.current.scrollTo(0, { immediate: true, force: true });
-      }
-      ScrollTrigger.refresh();
-
-      // Double-check the next frame, giving Next.js enough time for local chunk hydration
-      requestAnimationFrame(() => {
-        setAppReady(true);
-      });
-    });
+    // Fade out preloader smoothly and unmount
+    setTimeout(() => {
+      setShowPreloader(false);
+    }, 800);
   };
 
   // Keyboard shortcut: press Space to skip intro
@@ -335,7 +324,7 @@ export default function Home() {
 
   // Full-Screen 3D Typography Logo Reveal Sequence (WebGL Preloader)
   useEffect(() => {
-    if (!preloaderCanvasRef.current || (isLoaded && appReady)) return;
+    if (!preloaderCanvasRef.current || isLoaded) return;
 
     const canvas = preloaderCanvasRef.current;
     const scene = new THREE.Scene();
@@ -958,14 +947,8 @@ export default function Home() {
 
   // Lenis Scroll Setup
   useEffect(() => {
-    if (!isLoaded) return;
-
-    // Force browser to start at 0 immediately
-    window.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: "instant" as ScrollBehavior
-    });
+    // Lenis is initialized instantly so ScrollTrigger can bind properly underneath the intro
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
 
     const lenis = new Lenis({
       duration: 1.4,
@@ -1075,9 +1058,18 @@ export default function Home() {
         </div>
       )}
 
-      {/* 1. Cinematic Apple-Launch-Style 3D MacBook Preloader */}
-      {(!isLoaded || !appReady) && (
-        <div className={styles.preloader} style={{ zIndex: 99999 }}>
+      {showPreloader && (
+        <div 
+          className={styles.preloader} 
+          style={{ 
+            zIndex: 99999, 
+            position: 'fixed', 
+            inset: 0,
+            opacity: isLoaded ? 0 : 1, 
+            pointerEvents: isLoaded ? 'none' : 'auto',
+            transition: 'opacity 0.8s ease'
+          }}
+        >
           <canvas ref={preloaderCanvasRef} className={styles.preloaderCanvas} />
           <button onClick={skipIntro} className={styles.skipButton}>
             Skip Intro
@@ -1085,23 +1077,13 @@ export default function Home() {
         </div>
       )}
 
-      {isLoaded && (
-        <>
-          {/* Immersive 2D background */}
-          <CinematicScrollBackground scrollRef={scrollRef} theme={theme} />
+      {/* Main site rendered immediately underneath the intro */}
+      <CinematicScrollBackground scrollRef={scrollRef} theme={theme} />
+      <SemikolenOverlay theme={theme} scrollProgress={scrollProgress} scrollToProgress={scrollToProgress} />
+      <HeroSection />
 
-          {/* Holographic HUD Overlay */}
-          <SemikolenOverlay
-            theme={theme}
-            scrollProgress={scrollProgress}
-            scrollToProgress={scrollToProgress}
-          />
-
-          {/* Premium Typography Hero Section */}
-          <HeroSection />
-
-          {/* Spaced Editorial Text Content Overlay */}
-          <div className={styles.editorialContent} style={{ opacity: appReady ? 1 : 0, transition: 'opacity 0.2s ease', pointerEvents: appReady ? 'auto' : 'none' }}>
+      {/* Spaced Editorial Text Content Overlay */}
+      <div className={styles.editorialContent}>
             <AboutHorizontalSection />
 
 
@@ -1139,10 +1121,8 @@ export default function Home() {
             {/* Section 9: PORTAL (0.91 - 1.00) */}
             <ContactSection theme={theme} />
 
-            <InteractiveFooter />
-          </div>
-        </>
-      )}
+        <InteractiveFooter />
+      </div>
     </div>
   );
 }

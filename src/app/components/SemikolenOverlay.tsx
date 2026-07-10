@@ -17,7 +17,7 @@ const SCENES = [
   { name: "INTELLIGENCE", range: [0.22, 0.33] },
   { name: "EDUCATION", range: [0.33, 0.44] },
   { name: "REACTOR", range: [0.44, 0.55] },
-  { name: "SUBSIDIARIES", range: [0.55, 0.70] },
+  { name: "SHOWCASE", range: [0.55, 0.70] },
   { name: "PROJECTS", range: [0.70, 0.82] },
   { name: "SYNAPSE", range: [0.82, 0.91] },
   { name: "PORTAL", range: [0.91, 1.0] },
@@ -67,7 +67,7 @@ export default function SemikolenOverlay({
                 className={`${styles.hudNavItem} ${isActive ? styles.hudNavItemActive : ""}`}
                 onClick={() => scrollToProgress(midProgress)}
               >
-                <span className={styles.hudNavItemIndex}>0{idx + 1}</span>
+                <span className={styles.hudNavItemIndex}>{idx + 1 < 10 ? "0" : ""}{idx + 1}</span>
                 <span className={styles.hudNavItemName}>{scene.name}</span>
                 {isActive && <span className={styles.hudNavItemCursor}>■</span>}
               </button>

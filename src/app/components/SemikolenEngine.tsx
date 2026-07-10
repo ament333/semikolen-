@@ -84,14 +84,14 @@ interface SemikolenEngineProps {
 // ─── Visual Color Palette ───────────────────────────────────────────────────
 const PALETTES = {
   light: {
-    bg: new THREE.Color("#F7F1E8"),
+    bg: new THREE.Color("#FAF8F5"),
     systems: new THREE.Color("#7CA7FF"),
     futures: new THREE.Color("#A67B5B"),
-    context: new THREE.Color("#C89F7A"),
+    context: new THREE.Color("#C89F7A"),  
     portal: new THREE.Color("#B8CAFF"),
   },
   dark: {
-    bg: new THREE.Color("#1A1F2B"),
+    bg: new THREE.Color("#121622"),
     systems: new THREE.Color("#7CA7FF"),
     futures: new THREE.Color("#4F6CC5"),
     context: new THREE.Color("#B8CAFF"),
@@ -2975,7 +2975,7 @@ export default function SemikolenEngine({
           gl={{ antialias: true, powerPreference: "high-performance" }}
           dpr={[1, 2]}
         >
-          <fogExp2 attach="fog" args={[theme === "dark" ? "#050508" : "#FAF5EF", 0.012]} />
+          <fogExp2 attach="fog" args={[theme === "dark" ? "#06070B" : "#FAF8F5", 0.012]} />
 
           {/* Minimalist Studio & Spotlight lighting layout */}
           <ambientLight intensity={theme === "dark" ? 0.08 : 0.6} color={theme === "dark" ? "#100D0B" : "#FFF8F2"} />

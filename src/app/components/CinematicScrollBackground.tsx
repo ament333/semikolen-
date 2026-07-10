@@ -26,56 +26,56 @@ interface BackgroundKeyframe {
 const darkKeyframes: BackgroundKeyframe[] = [
   {
     scroll: 0.0, // Semicolon
-    baseBg: { r: 5, g: 5, b: 8 },
+    baseBg: { r: 6, g: 7, b: 11 },
     orb1: { color: { r: 21, g: 34, b: 56 }, x: 20, y: 20, size: 40 },
     orb2: { color: { r: 14, g: 24, b: 36 }, x: 80, y: 70, size: 50 },
     orb3: { color: { r: 27, g: 42, b: 74 }, x: 50, y: 50, size: 30 },
   },
   {
     scroll: 0.18, // City
-    baseBg: { r: 5, g: 7, b: 15 },
+    baseBg: { r: 8, g: 11, b: 20 },
     orb1: { color: { r: 10, g: 34, b: 64 }, x: 15, y: 60, size: 45 },
     orb2: { color: { r: 13, g: 27, b: 42 }, x: 75, y: 30, size: 40 },
     orb3: { color: { r: 15, g: 53, b: 74 }, x: 40, y: 80, size: 35 },
   },
   {
     scroll: 0.31, // Neural
-    baseBg: { r: 7, g: 5, b: 14 },
+    baseBg: { r: 10, g: 8, b: 18 },
     orb1: { color: { r: 33, g: 10, b: 61 }, x: 70, y: 20, size: 50 },
     orb2: { color: { r: 21, g: 8, b: 38 }, x: 20, y: 80, size: 40 },
     orb3: { color: { r: 43, g: 20, b: 77 }, x: 80, y: 60, size: 30 },
   },
   {
     scroll: 0.44, // Edu
-    baseBg: { r: 9, g: 7, b: 5 },
+    baseBg: { r: 13, g: 10, b: 8 },
     orb1: { color: { r: 61, g: 35, b: 20 }, x: 30, y: 30, size: 40 },
     orb2: { color: { r: 36, g: 21, b: 12 }, x: 80, y: 20, size: 45 },
     orb3: { color: { r: 48, g: 30, b: 18 }, x: 50, y: 70, size: 35 },
   },
   {
     scroll: 0.58, // Jenga
-    baseBg: { r: 7, g: 6, b: 10 },
+    baseBg: { r: 10, g: 9, b: 14 },
     orb1: { color: { r: 77, g: 32, b: 11 }, x: 80, y: 40, size: 45 },
     orb2: { color: { r: 12, g: 32, b: 59 }, x: 20, y: 30, size: 50 },
     orb3: { color: { r: 61, g: 28, b: 26 }, x: 40, y: 80, size: 30 },
   },
   {
     scroll: 0.72, // Projects
-    baseBg: { r: 5, g: 5, b: 12 },
+    baseBg: { r: 7, g: 7, b: 16 },
     orb1: { color: { r: 21, g: 18, b: 61 }, x: 20, y: 70, size: 55 },
     orb2: { color: { r: 42, g: 12, b: 64 }, x: 70, y: 30, size: 40 },
     orb3: { color: { r: 27, g: 18, b: 46 }, x: 60, y: 80, size: 35 },
   },
   {
     scroll: 0.85, // Celestial
-    baseBg: { r: 8, g: 6, b: 12 },
+    baseBg: { r: 11, g: 9, b: 16 },
     orb1: { color: { r: 42, g: 23, b: 61 }, x: 50, y: 20, size: 45 },
     orb2: { color: { r: 61, g: 40, b: 23 }, x: 80, y: 80, size: 40 },
     orb3: { color: { r: 27, g: 12, b: 46 }, x: 20, y: 50, size: 35 },
   },
   {
     scroll: 1.0, // Portal
-    baseBg: { r: 4, g: 4, b: 10 },
+    baseBg: { r: 5, g: 5, b: 11 },
     orb1: { color: { r: 21, g: 34, b: 77 }, x: 50, y: 50, size: 60 },
     orb2: { color: { r: 42, g: 7, b: 64 }, x: 50, y: 50, size: 45 },
     orb3: { color: { r: 12, g: 54, b: 77 }, x: 50, y: 50, size: 30 },
@@ -85,56 +85,56 @@ const darkKeyframes: BackgroundKeyframe[] = [
 const lightKeyframes: BackgroundKeyframe[] = [
   {
     scroll: 0.0, // Semicolon
-    baseBg: { r: 247, g: 241, b: 232 },
+    baseBg: { r: 250, g: 248, b: 245 },
     orb1: { color: { r: 220, g: 230, b: 247 }, x: 20, y: 20, size: 40 },
     orb2: { color: { r: 234, g: 226, b: 213 }, x: 80, y: 70, size: 50 },
     orb3: { color: { r: 227, g: 219, b: 205 }, x: 50, y: 50, size: 30 },
   },
   {
     scroll: 0.18, // City
-    baseBg: { r: 250, g: 245, b: 239 },
+    baseBg: { r: 251, g: 249, b: 246 },
     orb1: { color: { r: 209, g: 240, b: 255 }, x: 15, y: 60, size: 45 },
     orb2: { color: { r: 235, g: 227, b: 213 }, x: 75, y: 30, size: 40 },
     orb3: { color: { r: 224, g: 243, b: 248 }, x: 40, y: 80, size: 35 },
   },
   {
     scroll: 0.31, // Neural
-    baseBg: { r: 245, g: 239, b: 230 },
+    baseBg: { r: 248, g: 246, b: 242 },
     orb1: { color: { r: 235, g: 214, b: 255 }, x: 70, y: 20, size: 50 },
     orb2: { color: { r: 227, g: 223, b: 213 }, x: 20, y: 80, size: 40 },
     orb3: { color: { r: 237, g: 223, b: 255 }, x: 80, y: 60, size: 30 },
   },
   {
     scroll: 0.44, // Edu
-    baseBg: { r: 250, g: 245, b: 239 },
+    baseBg: { r: 251, g: 249, b: 246 },
     orb1: { color: { r: 247, g: 229, b: 210 }, x: 30, y: 30, size: 40 },
     orb2: { color: { r: 234, g: 225, b: 212 }, x: 80, y: 20, size: 45 },
     orb3: { color: { r: 235, g: 220, b: 198 }, x: 50, y: 70, size: 35 },
   },
   {
     scroll: 0.58, // Jenga
-    baseBg: { r: 250, g: 245, b: 239 },
+    baseBg: { r: 251, g: 249, b: 246 },
     orb1: { color: { r: 255, g: 220, b: 194 }, x: 80, y: 40, size: 45 },
     orb2: { color: { r: 219, g: 233, b: 255 }, x: 20, y: 30, size: 50 },
     orb3: { color: { r: 255, g: 214, b: 212 }, x: 40, y: 80, size: 30 },
   },
   {
     scroll: 0.72, // Projects
-    baseBg: { r: 250, g: 245, b: 239 },
+    baseBg: { r: 251, g: 249, b: 246 },
     orb1: { color: { r: 224, g: 216, b: 255 }, x: 20, y: 70, size: 55 },
     orb2: { color: { r: 255, g: 219, b: 242 }, x: 70, y: 30, size: 40 },
     orb3: { color: { r: 234, g: 228, b: 255 }, x: 60, y: 80, size: 35 },
   },
   {
     scroll: 0.85, // Celestial
-    baseBg: { r: 250, g: 245, b: 239 },
+    baseBg: { r: 251, g: 249, b: 246 },
     orb1: { color: { r: 255, g: 235, b: 212 }, x: 50, y: 20, size: 45 },
     orb2: { color: { r: 237, g: 217, b: 255 }, x: 80, y: 80, size: 40 },
     orb3: { color: { r: 255, g: 219, b: 224 }, x: 20, y: 50, size: 35 },
   },
   {
     scroll: 1.0, // Portal
-    baseBg: { r: 245, g: 239, b: 230 },
+    baseBg: { r: 248, g: 246, b: 242 },
     orb1: { color: { r: 212, g: 226, b: 255 }, x: 50, y: 50, size: 60 },
     orb2: { color: { r: 252, g: 212, b: 255 }, x: 50, y: 50, size: 45 },
     orb3: { color: { r: 214, g: 245, b: 255 }, x: 50, y: 50, size: 30 },

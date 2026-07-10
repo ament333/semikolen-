@@ -21,7 +21,7 @@ const CinematicScrollBackground = dynamic(() => import("./components/CinematicSc
   ssr: false,
 });
 
-const SubsidiarySpine = dynamic(() => import("../components/SubsidiarySpine"), {
+const ShowcaseGallery = dynamic(() => import("../components/sections/ShowcaseGallery/ShowcaseGallery"), {
   ssr: false,
 });
 
@@ -30,6 +30,18 @@ const HeroSection = dynamic(() => import("./components/HeroSection"), {
 });
 
 const AboutHorizontalSection = dynamic(() => import("./components/AboutHorizontalSection"), {
+  ssr: false,
+});
+
+const ConvergenceSection = dynamic(() => import("../components/sections/ConvergenceSection/ConvergenceSection"), {
+  ssr: false,
+});
+
+const CoursesSection = dynamic(() => import("../components/sections/CoursesSection/CoursesSection"), {
+  ssr: false,
+});
+
+const InteractiveFooter = dynamic(() => import("../components/InteractiveFooter/InteractiveFooter"), {
   ssr: false,
 });
 
@@ -238,8 +250,16 @@ export default function Home() {
   const theme = "light";
   const [errorLog, setErrorLog] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.history.scrollRestoration = "manual";
+      window.scrollTo(0, 0);
+    }
+  }, []);
+
   const [scrollProgress, setScrollProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [appReady, setAppReady] = useState(false);
   
   const scrollRef = useRef<number>(0);
   const lenisRef = useRef<any>(null);
@@ -254,6 +274,21 @@ export default function Home() {
       preloaderTimelineRef.current.kill();
     }
     setIsLoaded(true);
+    
+    // Wait for the dynamically imported components to mount and paint
+    requestAnimationFrame(() => {
+      // Force scroll reset instantly
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true, force: true });
+      }
+      ScrollTrigger.refresh();
+
+      // Double-check the next frame, giving Next.js enough time for local chunk hydration
+      requestAnimationFrame(() => {
+        setAppReady(true);
+      });
+    });
   };
 
   // Keyboard shortcut: press Space to skip intro
@@ -300,7 +335,7 @@ export default function Home() {
 
   // Full-Screen 3D Typography Logo Reveal Sequence (WebGL Preloader)
   useEffect(() => {
-    if (!preloaderCanvasRef.current || isLoaded) return;
+    if (!preloaderCanvasRef.current || (isLoaded && appReady)) return;
 
     const canvas = preloaderCanvasRef.current;
     const scene = new THREE.Scene();
@@ -320,7 +355,7 @@ export default function Home() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0xf5efe6, 1);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     // Lighting config (Premium warm studio)
     const ambientLight = new THREE.AmbientLight(0xfff8ee, 0.7);
@@ -794,7 +829,7 @@ export default function Home() {
     };
     window.addEventListener("resize", onResize);
 
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
     let frameId: number;
     let loopErrorCount = 0;
 
@@ -803,7 +838,7 @@ export default function Home() {
       frameId = requestAnimationFrame(loop);
 
       try {
-        const elapsed = clock.getElapsedTime();
+        const elapsed = (performance.now() - startTime) / 1000;
 
         // Camera coordinates
         camera.position.x = tlState.cameraX;
@@ -924,6 +959,14 @@ export default function Home() {
   // Lenis Scroll Setup
   useEffect(() => {
     if (!isLoaded) return;
+
+    // Force browser to start at 0 immediately
+    window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "instant" as ScrollBehavior
+    });
+
     const lenis = new Lenis({
       duration: 1.4,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -932,6 +975,14 @@ export default function Home() {
       smoothWheel: true,
     });
 
+    // Force lenis to reset completely
+    lenis.scrollTo(0, {
+        immediate: true,
+        force: true
+    });
+
+    ScrollTrigger.refresh();
+
     const onScroll = () => {
       ScrollTrigger.update();
       setScrolled(window.scrollY > 40);
@@ -939,6 +990,9 @@ export default function Home() {
 
     lenis.on("scroll", onScroll);
     lenisRef.current = lenis;
+    if (typeof window !== "undefined") {
+      (window as any).lenis = lenis;
+    }
 
     const updateLenis = (time: number) => {
       lenis.raf(time);
@@ -947,6 +1001,9 @@ export default function Home() {
     requestAnimationFrame(updateLenis);
 
     return () => {
+      if (typeof window !== "undefined") {
+        (window as any).lenis = null;
+      }
       lenis.destroy();
     };
   }, [isLoaded]);
@@ -1019,8 +1076,8 @@ export default function Home() {
       )}
 
       {/* 1. Cinematic Apple-Launch-Style 3D MacBook Preloader */}
-      {!isLoaded && (
-        <div className={styles.preloader}>
+      {(!isLoaded || !appReady) && (
+        <div className={styles.preloader} style={{ zIndex: 99999 }}>
           <canvas ref={preloaderCanvasRef} className={styles.preloaderCanvas} />
           <button onClick={skipIntro} className={styles.skipButton}>
             Skip Intro
@@ -1044,26 +1101,14 @@ export default function Home() {
           <HeroSection />
 
           {/* Spaced Editorial Text Content Overlay */}
-          <div className={styles.editorialContent}>
+          <div className={styles.editorialContent} style={{ opacity: appReady ? 1 : 0, transition: 'opacity 0.2s ease', pointerEvents: appReady ? 'auto' : 'none' }}>
             <AboutHorizontalSection />
 
-            {/* Section 5: REACTOR (0.50 - 0.65) */}
-            <section className={styles.editorialSection}>
-              <div className={styles.sectionInner}>
-                <div className={styles.massiveNumber}>05</div>
-                <div className={styles.metaLabel}>(COURSES)</div>
-                <h1 className={styles.massiveTitle}>REACTOR</h1>
-                <p className={styles.editorialParagraph}>
-                  AT SEMIKOLEN.ORG, OUR VISION IS TO BE A DRIVING FORCE IN THE TECHNOLOGICAL EVOLUTION. WE STRIVE TO PUSH BOUNDARIES, INSPIRE INNOVATION, AND CONTRIBUTE TO A FUTURE WHERE TECHNOLOGY ENHANCES LIVES.
-                </p>
-                <p className={styles.editorialParagraphSub}>
-                  [ HOVER AND CLICK THE GLOWING BLOCKS IN THE 3D JENGA TOWER TO EXPLORE AND COLLAPSE THE COURSE MODULES ]
-                </p>
-              </div>
-            </section>
 
-            {/* Section 6: SUBSIDIARIES (0.55 - 0.70) */}
-            <SubsidiarySpine theme={theme} />
+            {/* Section 6: SHOWCASE (0.55 - 0.70) */}
+            <ShowcaseGallery />
+
+            <CoursesSection />
 
             {/* Section 7: PROJECTS (0.70 - 0.82) */}
             <section className={styles.editorialSection}>
@@ -1089,41 +1134,12 @@ export default function Home() {
             </section>
 
             {/* Section 8: SYNAPSE (0.82 - 0.91) */}
-            <section className={styles.editorialSection}>
-              <div className={styles.sectionInner}>
-                <div className={styles.massiveNumber}>08</div>
-                <div className={styles.metaLabel}>MISSION THESIS // CORE VALUES</div>
-                <h1 className={styles.massiveTitle}>CONVERGENCE</h1>
-                <div className={styles.thesisGrid}>
-                  <div className={styles.thesisCard}>
-                    <div className={styles.thesisNum}>01 // SYSTEMS</div>
-                    <h3>Expertise</h3>
-                    <p>Decades of combined experience in software engineering, AI algorithms, and digital education models.</p>
-                  </div>
-                  <div className={styles.thesisCard}>
-                    <div className={styles.thesisNum}>02 // FUTURES</div>
-                    <h3>Innovation</h3>
-                    <p>We stay ahead of the curve by aggressively adopting, training, and building inside emerging Web3 and ML technologies.</p>
-                  </div>
-                  <div className={styles.thesisCard}>
-                    <div className={styles.thesisNum}>03 // CONTEXT</div>
-                    <h3>Community</h3>
-                    <p>A deep commitment to open-source collaboration, student growth, and continuous lifelong technical learning.</p>
-                  </div>
-                </div>
-              </div>
-            </section>
+            <ConvergenceSection />
 
-            {/* Section 8: PORTAL (0.88 - 1.00) */}
+            {/* Section 9: PORTAL (0.91 - 1.00) */}
             <ContactSection theme={theme} />
 
-            {/* Footer inside editorial flow */}
-            <footer className={styles.editorialFooter}>
-              <div className={styles.footerInner}>
-                <p>© {new Date().getFullYear()} Semikolen. Awwwards Portfolio Showcase.</p>
-                <p>Engineered by Antigravity AI using React, Three.js, GSAP and Lenis.</p>
-              </div>
-            </footer>
+            <InteractiveFooter />
           </div>
         </>
       )}

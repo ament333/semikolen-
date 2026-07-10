@@ -68,13 +68,9 @@ export default function HeroSection() {
   // Track scroll trigger progress for canvas overlay rendering
   const scrollProgressRef = useRef<number>(0);
 
-  // Set page to top and manual scroll restoration on mount
+  // Track start time
   useEffect(() => {
     startTimeRef.current = performance.now();
-    if (typeof window !== "undefined") {
-      window.history.scrollRestoration = "manual";
-      window.scrollTo(0, 0);
-    }
   }, []);
 
   // Monitor theme changes via html attribute

@@ -137,7 +137,7 @@ function SceneContent({
                 clearcoat: 0.85,
                 clearcoatRoughness: 0.13,
                 sheen: 0.35,
-                sheenColor: new THREE.Color(isDark ? "#7CA7FF" : "#F7F1E8"),
+                sheenColor: new THREE.Color(isDark ? "#7CA7FF" : "#FAF8F5"),
               });
               if (Array.isArray(child.material)) child.material[index] = mainMat;
               else child.material = mainMat;
@@ -153,15 +153,11 @@ function SceneContent({
               if (Array.isArray(child.material)) child.material[index] = greyMat;
               else child.material = greyMat;
             } else if (m.name === "Black") {
-              // Glossy reflective black visor
-              const blackMat = new THREE.MeshPhysicalMaterial({
-                color: isDark ? "#080C14" : "#121419",
-                roughness: 0.08,
-                metalness: 0.95,
-                clearcoat: 1.0,
-                clearcoatRoughness: 0.03,
-                emissive: "#7CA7FF",
-                emissiveIntensity: isDark ? 0.18 : 0.08,
+              // Dark plastic chassis accents
+              const blackMat = new THREE.MeshStandardMaterial({
+                color: isDark ? "#0A0D14" : "#1B1F2A",
+                roughness: 0.35,
+                metalness: 0.1,
               });
               if (Array.isArray(child.material)) child.material[index] = blackMat;
               else child.material = blackMat;
@@ -171,13 +167,13 @@ function SceneContent({
       }
     });
 
-    // Customize lamp metal pole
+    // Customize desk lamp
     lampScene.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         child.castShadow = true;
         child.receiveShadow = true;
         child.material = new THREE.MeshStandardMaterial({
-          color: isDark ? "#2C3345" : "#8C6E53",
+          color: isDark ? "#121622" : "#8C6E53",
           roughness: 0.3,
           metalness: 0.88,
         });
@@ -190,7 +186,7 @@ function SceneContent({
         child.castShadow = true;
         child.receiveShadow = true;
         child.material = new THREE.MeshStandardMaterial({
-          color: isDark ? "#22293B" : "#1C202A",
+          color: isDark ? "#0C0E15" : "#1C202A",
           roughness: 0.2,
           metalness: 0.8,
         });
@@ -203,7 +199,7 @@ function SceneContent({
         child.castShadow = true;
         child.receiveShadow = true;
         child.material = new THREE.MeshStandardMaterial({
-          color: isDark ? "#2C3345" : "#D6CABA",
+          color: isDark ? "#121622" : "#D6CABA",
           roughness: 0.5,
           metalness: 0.15,
         });
@@ -229,7 +225,7 @@ function SceneContent({
         child.castShadow = true;
         child.receiveShadow = true;
         child.material = new THREE.MeshPhysicalMaterial({
-          color: isDark ? "#2C3345" : "#E4D4C2",
+          color: isDark ? "#121622" : "#EAE2D5",
           roughness: 0.15,
           clearcoat: 1.0,
         });
@@ -243,7 +239,7 @@ function SceneContent({
         child.receiveShadow = true;
         if (child.name.includes("vase") || child.name.includes("Vase")) {
           child.material = new THREE.MeshStandardMaterial({
-            color: "#F7F1E8",
+            color: "#FAF8F5",
             roughness: 0.85,
             metalness: 0.05,
           });
@@ -864,7 +860,7 @@ function SceneContent({
         {/* Building 1 (Left) */}
         <mesh position={[-6.2, 1.0, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.8, 6.0, 1.5]} />
-          <meshStandardMaterial color={theme === "dark" ? "#1F2536" : "#EFE5D8"} roughness={0.75} />
+          <meshStandardMaterial color={theme === "dark" ? "#131722" : "#F4EFE6"} roughness={0.75} />
         </mesh>
         {/* Building 1 windows */}
         {theme === "dark" && (
@@ -883,7 +879,7 @@ function SceneContent({
         {/* Building 2 (Center back) */}
         <mesh position={[-2.4, 3.2, -2.5]} castShadow>
           <boxGeometry args={[2.5, 9.0, 2.0]} />
-          <meshStandardMaterial color={theme === "dark" ? "#151B27" : "#E4D4C2"} roughness={0.8} />
+          <meshStandardMaterial color={theme === "dark" ? "#0F121C" : "#EAE2D5"} roughness={0.8} />
         </mesh>
         {theme === "dark" && (
           <group position={[-2.4, 3.2, -1.49]}>
@@ -904,7 +900,7 @@ function SceneContent({
         {/* Building 3 (Technology Tower) */}
         <mesh position={[1.8, 2.5, -0.5]} castShadow receiveShadow>
           <boxGeometry args={[2.0, 8.2, 2.0]} />
-          <meshStandardMaterial color={theme === "dark" ? "#1C2232" : "#D6CABA"} roughness={0.65} />
+          <meshStandardMaterial color={theme === "dark" ? "#111522" : "#D8CFC4"} roughness={0.65} />
         </mesh>
         {/* Neon detailing on tower */}
         <mesh position={[1.8, 2.5, 0.52]}>
@@ -927,7 +923,7 @@ function SceneContent({
         {/* Building 4 (Right side tower) */}
         <mesh position={[5.8, 0.8, -1.0]} castShadow receiveShadow>
           <boxGeometry args={[1.6, 5.2, 1.6]} />
-          <meshStandardMaterial color={theme === "dark" ? "#222A3E" : "#EFE5D8"} roughness={0.7} />
+          <meshStandardMaterial color={theme === "dark" ? "#161B29" : "#F4EFE6"} roughness={0.7} />
         </mesh>
         {theme === "dark" && (
           <group position={[5.8, 0.8, -0.19]}>
@@ -947,7 +943,7 @@ function SceneContent({
       <mesh position={[0, 0.8, -6.5]}>
         <planeGeometry args={[25, 14]} />
         <meshPhysicalMaterial
-          color={theme === "dark" ? "#1A1F2B" : "#F7F1E8"}
+          color={theme === "dark" ? "#121622" : "#FAF8F5"}
           transparent
           opacity={0.65}
           roughness={0.48}
@@ -984,10 +980,10 @@ function MonitorDisplay({ index, theme }: { index: number; theme: "light" | "dar
         flexDirection: "column",
         justifyContent: "center",
         alignItems: "center",
-        background: theme === "dark" ? "#0F121C" : "#F5EFE6",
+        background: theme === "dark" ? "#0C0E15" : "#F4EFE6",
         borderRadius: "8px",
         fontFamily: "var(--font-mono), monospace",
-        color: theme === "dark" ? "#F7F1E8" : "#1e1b18",
+        color: theme === "dark" ? "#FAF8F5" : "#1e1b18",
         padding: "20px",
         textAlign: "center",
         border: `1px solid ${theme === "dark" ? "rgba(124, 167, 255, 0.15)" : "rgba(166, 123, 91, 0.2)"}`,

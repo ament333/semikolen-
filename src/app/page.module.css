@@ -14,7 +14,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: #F5EFE6; /* Warm sand/beige environment */
+  background-color: #FAF8F5; /* Premium Alabaster Silk */
   z-index: 10000;
   overflow: hidden;
   transition: transform 1.2s cubic-bezier(0.85, 0, 0.15, 1);
@@ -1564,51 +1564,103 @@
   letter-spacing: 0.05em;
 }
 
-/* ─── Thesis (Convergence) Grid ─── */
+/* ─── Thesis (Convergence) Grid & Parallax ─── */
+.thesisSection {
+  position: relative;
+  background-image: url('/image/convergence_bg.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* Creates the beautiful scroll parallax effect */
+  background-repeat: no-repeat;
+  color: white; 
+  padding-top: 140px !important;
+  padding-bottom: 140px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.thesisSection::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(135deg, rgba(8, 8, 12, 0.85) 0%, rgba(12, 12, 16, 0.6) 100%);
+  backdrop-filter: blur(2px);
+  z-index: 1;
+}
+
+.thesisSection .sectionInner {
+  position: relative;
+  z-index: 2; /* Sit above the background overlay */
+  width: 100%;
+  max-width: 1000px;
+}
+
+.thesisSection .massiveTitle,
+.thesisSection .massiveNumber {
+  color: #ffffff;
+}
+
+.thesisSection .massiveNumber {
+  opacity: 0.15;
+}
+
 .thesisGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
-  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+  margin-top: 60px;
+  max-width: 800px;
 }
 
 .thesisCard {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  padding: 24px;
-  border-radius: 4px;
-  transition: border-color 0.3s ease;
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+  padding: 0;
+  box-shadow: none;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  position: relative;
 }
 
 .thesisCard:hover {
-  border-color: var(--accent);
+  transform: translateX(10px);
 }
 
 .thesisNum {
   font-family: var(--font-mono), monospace;
-  font-size: 0.65rem;
-  color: var(--accent);
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.25em;
   margin-bottom: 12px;
+  border-bottom: none;
+  padding-bottom: 0;
+  text-transform: uppercase;
+  font-weight: 500;
 }
 
 .thesisCard h3 {
-  font-size: 1.2rem;
-  color: var(--text-primary);
-  margin: 0 0 12px 0;
-  text-transform: uppercase;
-  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 300;
+  color: #ffffff;
+  margin: 0 0 16px 0;
+  text-transform: none;
+  letter-spacing: -0.02em;
 }
 
 .thesisCard p {
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.7);
   margin: 0;
+  font-weight: 300;
 }
 
 /* ─── Premium Contact Section Redesign (Minimal Luxury) ─── */
 .premiumContactSection {
   position: relative;
+  z-index: 10; /* Put above the fixed background 3D canvas so mouse events work */
   width: 100%;
   min-height: 100vh;
   display: flex;
@@ -1616,6 +1668,36 @@
   justify-content: center;
   padding: 120px 10vw 80px;
   box-sizing: border-box;
+  pointer-events: auto; /* Enable mouse hover and click events! */
+}
+
+/* Screen-Wide Ambient Social Background Takeover */
+.premiumContactScreenBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.05);
+  transition: 
+    opacity 0.75s cubic-bezier(0.25, 1, 0.5, 1), 
+    transform 1.0s cubic-bezier(0.25, 1, 0.5, 1);
+  pointer-events: none;
+}
+
+.premiumContactScreenBg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg-primary);
+  opacity: 0.84; /* Tint color blending matches theme for readable text contrast */
+}
+
+.premiumContactScreenBg.visible {
+  opacity: 1;
+  transform: scale(1.0);
 }
 
 /* Background Lottie Animation Wrapper */
@@ -1648,6 +1730,8 @@
   width: 100%;
   max-width: 1200px;
   align-items: start;
+  position: relative;
+  z-index: 2; /* Put above the background Lottie animation player */
 }
 
 .premiumContactLeft {
@@ -1665,12 +1749,13 @@
 }
 
 .premiumContactHeading {
+  font-family: "Arial Black", Gadget, sans-serif;
   font-size: clamp(2.5rem, 5vw, 4.5rem);
-  font-weight: 300;
+  font-weight: 900;
   line-height: 1.1;
   letter-spacing: -0.03em;
   color: var(--text-primary);
-  text-transform: none;
+  text-transform: uppercase;
 }
 
 .premiumContactRight {

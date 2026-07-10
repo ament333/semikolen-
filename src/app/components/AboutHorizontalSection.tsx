@@ -201,7 +201,7 @@ export default function AboutHorizontalSection() {
       const driftY = height / 2 + Math.sin(time * 3) * 30;
       const gradient = ctx.createRadialGradient(driftX, driftY, 50, width / 2, height / 2, Math.max(width, height));
       gradient.addColorStop(0, "#FCFAF7"); // Warm highlight
-      gradient.addColorStop(1, "#F5EFE6"); // Warm sand edge
+      gradient.addColorStop(1, "#FAF8F5"); // Premium Alabaster edge
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, width, height);
 

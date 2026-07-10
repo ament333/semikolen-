@@ -1,0 +1,124 @@
+.coursesContainer {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%); /* Full bleed */
+  padding: 120px 0;
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.coursesInner {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+.header {
+  text-align: center;
+  padding: 0 20px;
+}
+
+.metaLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  color: var(--accent-cyan, #00f0ff);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: -0.02em;
+  font-family: var(--font-display), sans-serif;
+  text-transform: uppercase;
+}
+
+/* Marquee Styles */
+.marqueeWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.marqueeRow {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  /* Gradient masks to fade the edges */
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+
+.marqueeTrack {
+  display: flex;
+  gap: 24px;
+  width: max-content;
+  will-change: transform;
+}
+
+.trackLeft {
+  animation: scrollLeft 40s linear infinite;
+}
+
+.trackRight {
+  animation: scrollRight 40s linear infinite;
+}
+
+/* Pause on hover for better UX */
+.marqueeRow:hover .marqueeTrack {
+  animation-play-state: paused;
+}
+
+.courseChip {
+  padding: 18px 40px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: var(--font-mono), monospace;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.courseChip:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--accent, #7c3aed);
+  transform: translateY(-5px);
+  color: var(--accent-cyan, #00f0ff);
+  box-shadow: 0 10px 30px rgba(124, 167, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+@keyframes scrollLeft {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-33.333%);
+  }
+}
+
+@keyframes scrollRight {
+  from {
+    transform: translateX(-33.333%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}

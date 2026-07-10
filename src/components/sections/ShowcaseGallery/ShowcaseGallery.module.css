@@ -1,0 +1,15 @@
+.spineSection {
+  position: relative;
+  width: 100%;
+  height: 100vh; /* Controlled by ScrollTrigger pin duration for scroll range, 100vh allows clean exit */
+  /* Premium minimal dark background gradient */
+  background: radial-gradient(circle at center, #1a1a24 0%, #0a0a0f 100%);
+}
+
+.stickyCanvas {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}

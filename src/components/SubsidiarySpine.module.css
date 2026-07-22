@@ -1,0 +1,46 @@
+.section {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  height: min(920px, 112vh);
+  min-height: 680px;
+  overflow: hidden;
+  pointer-events: auto;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.16), transparent 26%),
+    linear-gradient(180deg, var(--bg-primary) 0%, color-mix(in srgb, var(--bg-primary), #0d111a 8%) 100%);
+  transition: var(--theme-transition);
+}
+
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent 22%, transparent 78%, rgba(255, 255, 255, 0.05)),
+    radial-gradient(circle at 50% 50%, transparent 0%, transparent 54%, rgba(0, 0, 0, 0.2) 100%);
+  z-index: 1;
+}
+
+.canvas {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 2;
+  cursor: crosshair;
+}
+
+:global([data-theme="dark"]) .section {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(121, 148, 190, 0.18), transparent 28%),
+    linear-gradient(180deg, #070910 0%, #0b0e16 48%, #05070c 100%);
+}
+
+@media (max-width: 768px) {
+  .section {
+    height: 760px;
+    min-height: 620px;
+  }
+}

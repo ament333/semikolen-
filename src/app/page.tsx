@@ -7,15 +7,40 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import styles from "./page.module.css";
 import dynamic from "next/dynamic";
-import { BackgroundManager } from "./components/BackgroundManager";
+
 import ContactSection from "./components/ContactSection";
 
 // Dynamically import WebGL Engine and HUD Overlay client-side only
-const SemikolenEngine = dynamic(() => import("./components/SemikolenEngine"), {
+
+
+const SemikolenOverlay = dynamic(() => import("./components/SemikolenOverlay"), {
   ssr: false,
 });
 
-const SemikolenOverlay = dynamic(() => import("./components/SemikolenOverlay"), {
+const CinematicScrollBackground = dynamic(() => import("./components/CinematicScrollBackground"), {
+  ssr: false,
+});
+
+const ShowcaseGallery = dynamic(() => import("../components/sections/ShowcaseGallery/ShowcaseGallery"), {
+  ssr: false,
+});
+
+import HeroSection from "./components/HeroSection";
+
+const AboutHorizontalSection = dynamic(() => import("./components/AboutHorizontalSection"), {
+  ssr: false,
+});
+
+const ConvergenceSection = dynamic(() => import("../components/sections/ConvergenceSection/ConvergenceSection"), {
+  ssr: false,
+});
+
+const CoursesSection = dynamic(() => import("../components/sections/CoursesSection/CoursesSection"), {
+  ssr: false,
+});
+
+
+const InteractiveFooter = dynamic(() => import("../components/InteractiveFooter/InteractiveFooter"), {
   ssr: false,
 });
 
@@ -112,230 +137,54 @@ const COURSES_DATA: Record<string, CourseDetail> = {
   }
 };
 
-const PROJECTS_LIST = [
-  {
-    name: "KENYA PLATFORM",
-    tag: "GOVERNMENT TELEMETRY",
-    desc: "A high-performance government telemetry portal orchestrating real-time database feeds, geospatial map integrations, and administrative monitoring dashboards for civic infrastructure tracking.",
-    url: "https://github.com",
-    img: "/image/8nt7gHCUl1WHFY9fK2OGagktandiiIBnmwskzlFb88uMrefTJJVU1DjEDGN_9UA48LM1lkDr3bwHCzWbmcf-W1BLD42x1E5y97gl74bLJKL_ZnqpYu-uCmol3rw5EyF0cn2bqOHnjGBd7TPmLwxw0G_msuYyRbhhfIvWFltV_KnUGPAZxVogX9Ygg0kL2xXd.jpg",
-    meta: "LAT: 1.2921 S / LON: 36.8219 E | DB SYNC: OK | FEED: LIVE"
-  },
-  {
-    name: "SUPRABHAADAM PORTAL",
-    tag: "REAL-TIME PUBLISHING",
-    desc: "A massive, real-time news publishing engine capable of serving millions of concurrent requests. Built with high-efficiency edge caching, custom content management nodes, and instant telemetry alerts.",
-    url: "https://github.com",
-    img: "/image/G5OX51EENn6qUPKPsSqiO4_W3XZ6korFQ9mumE5r2r4dw70E2FqECJ1QXE9N0C-xe1OeYcqshG4YFAPO7y4x6ae1L1yjL2ZfD8U8PsRxcGRvRBGYk0N4jPTc4bY48RM90N0PMfH_N5MbmnpKjiGjFmfUdLocJJFj0TZQadQIrmGzvo_Wd1r4ybxe9qioPBwE.jpg",
-    meta: "EDGE NODES: 24/24 | CACHE HIT: 98.4% | SECURE PROTOCOL"
-  },
-  {
-    name: "MARS EXPLORER HUD",
-    tag: "ROBOTICS INTERFACE",
-    desc: "An interactive, WebGL-based control hud and telemetry dashboard for planetary rovers. Employs real-time vector graphs, dynamic coordinates orientation, and latency-compensated signal feedback systems.",
-    url: "https://github.com",
-    img: "/image/JxA1z2vqABim2FDQQHQYJbHks579c5at7C0G1OBwT52-OJ0lF1asrmRhlvhgWswYv0TtS3D2y6bzPJZ0NYCy_r7tIe0k00kc-apNEGTmNE61zw9ECWOJ1YmLCprEapaLAKV87D-LsKEbH-xhw7JoaWpn_PPxH-K2ReO4nq6kdsj2RPV1zNpggv353fi7XyxO.jpg",
-    meta: "SOL 431 | YAW: 12.4 | PITCH: -2.1 | RTT: 1240s | CAM: ON"
-  },
-  {
-    name: "NEURAL NETWORK DESIGNER",
-    tag: "AI PIPELINE VISUALIZER",
-    desc: "An advanced drag-and-drop neural network builder. Design custom PyTorch layers, specify activation functions, compile architecture, and observe backpropagation training updates in real-time.",
-    url: "https://github.com",
-    img: "/image/download (1).jpg",
-    meta: "EPOCH: 412 | LR: 0.001 | LOSS: 0.0415 | CUDA: ACTIVE"
-  },
-  {
-    name: "CLOUD ORCHESTRATOR",
-    tag: "KUBERNETES GRID TELEMETRY",
-    desc: "A cluster telemetry dashboard visualization showing active pod groups, CPU/memory thresholds, virtual networking bridges, and automated service replicas across multi-cloud regions.",
-    url: "https://github.com",
-    img: "/image/download (2).jpg",
-    meta: "REGION: US-EAST | ACTIVE PODS: 142 | REPLICA: AUTO"
-  },
-  {
-    name: "QUANTUM VECTOR LAB",
-    tag: "HIGH-DIMENSIONAL SPACE",
-    desc: "An analytical dashboard projecting word and document embeddings in 3D vector space. Performs instant cosine similarity matching and cluster grouping for LLM contextual models.",
-    url: "https://github.com",
-    img: "/image/download (3).jpg",
-    meta: "DIMENSIONS: 1536 | CLUSTERS: 12 | DISTANCE: COSINE"
-  },
-  {
-    name: "HEURISTIC COMPILER",
-    tag: "OPTIMIZED AST EXPLORER",
-    desc: "A developer tool illustrating compiler AST transformations, static syntax parsing optimization nodes, token analysis loops, and assembly instruction mappings for web assembly backends.",
-    url: "https://github.com",
-    img: "/image/download (4).jpg",
-    meta: "PARSE TIME: 14ms | AST DEPTH: 24 | SYSTEM: WASM"
-  },
-  {
-    name: "BLOCKCHAIN DOCK",
-    tag: "STATE MACHINE VIEWER",
-    desc: "A real-time validator inspector for distributed consensus networks. Visually maps blocks creation, transaction pools mempools, smart contract gas usage, and peer nodes validation cycles.",
-    url: "https://github.com",
-    img: "/image/download (5).jpg",
-    meta: "GAS PRICE: 32 GWEI | BLOCK: #1892102 | PEERS: 98"
-  },
-  {
-    name: "BIOMETRIC ANALYZER",
-    tag: "HIGH-THROUGHPUT CLASSIFIER",
-    desc: "A machine learning diagnosis utility processing high-throughput physiological sensors streams, noise filtering, feature map extraction, and probabilistic categorization.",
-    url: "https://github.com",
-    img: "/image/download (6).jpg",
-    meta: "SAMPLE RATE: 1000Hz | FILTER: BANDPASS | ACCURACY: 99.1%"
-  },
-  {
-    name: "CYBERNETIC FIREWALL",
-    tag: "ANOMALY DETECTION SYSTEM",
-    desc: "A network threat center visualizing active attack vectors, network traffic surges, signature comparisons database matches, and dynamic IP blocklist quarantine pools.",
-    url: "https://github.com",
-    img: "/image/download (7).jpg",
-    meta: "IPS ACTIVE: 4520/s | THREAT LEVEL: MINIMAL | IDS: ACTIVE"
-  },
-  {
-    name: "ROBOTIC COMPONENT SIM",
-    tag: "ACTIVE KINEMATICS ENGINE",
-    desc: "A physics-based robotics arm manipulator planner. Performs inverse kinematics path calculations, joint torque limits feedback, and collision mesh prediction curves.",
-    url: "https://github.com",
-    img: "/image/download.jpg",
-    meta: "DOF: 6 | END EFFECTOR: GRIPPER | ERROR BOUND: 0.05mm"
-  },
-  {
-    name: "KIDS CODE INTERACTIVE",
-    tag: "VISUAL BLOCK PROGRAM ARENA",
-    desc: "A custom gamified training sandbox teaching programming logic concepts using visual block cards. Builds computational thinking loops and conditional event states organically.",
-    url: "https://github.com",
-    img: "/image/download.png",
-    meta: "STAGE: 4 | BLOCKS USED: 12 | SYSTEM STATE: RUNNING"
-  },
-  {
-    name: "AEROSPACE METADATA GRID",
-    tag: "REAL-TIME ORBIT TRACKING",
-    desc: "An orbital trajectory vector planner tracking low-earth orbit satellite grids, signal latency propagation zones, Doppler effect offsets, and line-of-sight communication downlinks.",
-    url: "https://github.com",
-    img: "/image/images.jpg",
-    meta: "SATELLITES: 240 | APOGEE: 550km | LINK STATE: ESTABLISHED"
-  }
-];
-
 export default function Home() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [mountEngine, setMountEngine] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const theme = "light";
   const [errorLog, setErrorLog] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.history.scrollRestoration = "manual";
+      window.scrollTo(0, 0);
+    }
+  }, []);
+
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [socialBurst, setSocialBurst] = useState<{ platform: string; trigger: number } | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [physicsActive, setPhysicsActive] = useState(false);
+  const [showPreloader, setShowPreloader] = useState(true);
   
   const scrollRef = useRef<number>(0);
   const lenisRef = useRef<any>(null);
 
-  // Scattered 3D Card Stack Showcase Calculations
-  const isShowcaseRange = scrollProgress >= 0.65 && scrollProgress <= 0.80;
-  let showcaseOpacity = 0;
-  if (isShowcaseRange) {
-    if (scrollProgress < 0.67) {
-      showcaseOpacity = (scrollProgress - 0.65) / 0.02;
-    } else if (scrollProgress > 0.78) {
-      showcaseOpacity = (0.80 - scrollProgress) / 0.02;
-    } else {
-      showcaseOpacity = 1;
+  const preloaderCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const preloaderTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const preloaderFinishedRef = useRef(false);
+
+  const skipIntro = () => {
+    if (preloaderFinishedRef.current) return;
+    preloaderFinishedRef.current = true;
+    if (preloaderTimelineRef.current) {
+      preloaderTimelineRef.current.kill();
     }
-  }
-
-  const N = PROJECTS_LIST.length;
-  const step = 0.15 / N;
-
-  // Peel progress for each card computed outside JSX to avoid compiler issues
-  const peelProgressList = PROJECTS_LIST.map((_, idx) => {
-    const start = 0.65 + idx * step;
-    return Math.min(1, Math.max(0, (scrollProgress - start) / step));
-  });
-
-  let activeProjectIdx = N - 1;
-  for (let i = 0; i < N; i++) {
-    if (peelProgressList[i] === 1) {
-      // already peeled, check next
-    } else {
-      activeProjectIdx = i;
-      break;
-    }
-  }
-
-  const isShowcaseInteractive = showcaseOpacity > 0.1;
-
-  // Magnetic 3D tilt and specular gloss pointer events handler
-  const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const px = x / rect.width;
-    const py = y / rect.height;
+    setIsLoaded(true);
     
-    // Tilt calculations (-10 to 10 deg)
-    const rx = (py - 0.5) * -20;
-    const ry = (px - 0.5) * 20;
-    
-    e.currentTarget.style.setProperty("--rx", `${rx}deg`);
-    e.currentTarget.style.setProperty("--ry", `${ry}deg`);
-    e.currentTarget.style.setProperty("--mx", `${px * 100}%`);
-    e.currentTarget.style.setProperty("--my", `${py * 100}%`);
+    // Fade out preloader smoothly and unmount
+    setTimeout(() => {
+      setShowPreloader(false);
+    }, 800);
   };
 
-  const handleCardMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.currentTarget.style.setProperty("--rx", "0deg");
-    e.currentTarget.style.setProperty("--ry", "0deg");
-    e.currentTarget.style.setProperty("--mx", "50%");
-    e.currentTarget.style.setProperty("--my", "50%");
-  };
-
-  const getCardStyle = (idx: number) => {
-    // Organically scatter cards using deterministic formulas based on idx
-    let baseRotateZ = ((idx * 7) % 9) - 4; // rotation between -4deg and +4deg
-    let baseTranslateX = ((idx * 11) % 17) - 8; // translation X between -8px and +8px
-    let baseTranslateY = ((idx * 13) % 15) - 7; // translation Y between -7px and +7px
-    
-    // Peel offset calculation based on its specific peel progress
-    const peelProgress = peelProgressList[idx];
-    let peelX = 0;
-    let peelY = 0;
-    let peelRotateZ = 0;
-    let opacity = 1 - peelProgress;
-    let zIndex = N - idx;
-    
-    // Determine slide off direction based on index parity (even slide left/up, odd slide right/down)
-    if (idx === N - 1) {
-      // Last card slides straight up
-      peelX = 0;
-      peelY = peelProgress * -150;
-      peelRotateZ = 0;
-    } else if (idx % 2 === 0) {
-      peelX = peelProgress * -120; // percent of card width
-      peelY = peelProgress * -120; // px
-      peelRotateZ = peelProgress * -25;
-    } else {
-      peelX = peelProgress * 120; // percent of card width
-      peelY = peelProgress * 120; // px
-      peelRotateZ = peelProgress * 25;
-    }
-
-    const tx = `calc(${baseTranslateX}px + ${peelX}%)`;
-    const ty = `calc(${baseTranslateY}px + ${peelY}px)`;
-    const rz = `${baseRotateZ + peelRotateZ}deg`;
-    
-    const isCurrentlyActive = activeProjectIdx === idx;
-    const rx = isCurrentlyActive ? 'var(--rx, 0deg)' : '0deg';
-    const ry = isCurrentlyActive ? 'var(--ry, 0deg)' : '0deg';
-
-    return {
-      transform: `translate3d(${tx}, ${ty}, 0px) rotateX(${rx}) rotateY(${ry}) rotateZ(${rz})`,
-      opacity,
-      zIndex,
+  // Keyboard shortcut: press Space to skip intro
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.code === "Space" && !isLoaded) {
+        e.preventDefault();
+        skipIntro();
+      }
     };
-  };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isLoaded]);
 
   // Sync state to root html element
   useEffect(() => {
@@ -348,18 +197,6 @@ export default function Home() {
       document.body.classList.add("is-loaded");
     } else {
       document.body.classList.remove("is-loaded");
-    }
-  }, [isLoaded]);
-
-  // Delay mounting of the main SemikolenEngine to let the preloader WebGL context fully dispose
-  useEffect(() => {
-    if (isLoaded) {
-      const timer = setTimeout(() => {
-        setMountEngine(true);
-      }, 250);
-      return () => clearTimeout(timer);
-    } else {
-      setMountEngine(false);
     }
   }, [isLoaded]);
 
@@ -379,99 +216,7 @@ export default function Home() {
     };
   }, []);
 
-  // References for WebGL Canvases
-  const preloaderCanvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  // Mouse coords
-  const mouse = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
-  const introFinished = useRef(false);
-  const introTimeline = useRef<gsap.core.Timeline | null>(null);
-
-  // Skip intro
-  const skipIntro = () => {
-    introFinished.current = true;
-    if (introTimeline.current) {
-      introTimeline.current.kill();
-    }
-    setIsLoaded(true);
-  };
-
-  // Keyboard shortcut: press Space to skip intro
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === "Space" && !isLoaded) {
-        e.preventDefault();
-        skipIntro();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isLoaded]);
-
-  // Lenis Scroll Setup
-  useEffect(() => {
-    if (!isLoaded) return;
-    const lenis = new Lenis({
-      duration: 1.4,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-    });
-
-    const onScroll = () => {
-      ScrollTrigger.update();
-      setScrolled(window.scrollY > 40);
-    };
-
-    lenis.on("scroll", onScroll);
-
-    const updateLenis = (time: number) => {
-      lenis.raf(time);
-      requestAnimationFrame(updateLenis);
-    };
-    requestAnimationFrame(updateLenis);
-
-    return () => {
-      lenis.destroy();
-    };
-  }, [isLoaded]);
-
-  // Hover listeners for links and interactive elements
-  useEffect(() => {
-    if (!isLoaded) return;
-
-    const addHoverClass = () => document.body.classList.add("hovering-link");
-    const removeHoverClass = () => document.body.classList.remove("hovering-link");
-
-    const setupInteractiveHover = () => {
-      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalBtn, .courseTag, [onClick]");
-      interactiveEls.forEach((el) => {
-        el.addEventListener("mouseenter", addHoverClass);
-        el.addEventListener("mouseleave", removeHoverClass);
-      });
-    };
-    setTimeout(setupInteractiveHover, 1000);
-
-    return () => {
-      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalBtn, .courseTag, [onClick]");
-      interactiveEls.forEach((el) => {
-        el.removeEventListener("mouseenter", addHoverClass);
-        el.removeEventListener("mouseleave", removeHoverClass);
-      });
-    };
-  }, [isLoaded]);
-
-  // Navbar Scroll shrink tracker
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Full-Screen 3D Typography Logo Reveal Sequence (WebGL)
+  // Full-Screen 3D Typography Logo Reveal Sequence (WebGL Preloader)
   useEffect(() => {
     if (!preloaderCanvasRef.current || isLoaded) return;
 
@@ -920,7 +665,7 @@ export default function Home() {
         skipIntro();
       },
     });
-    introTimeline.current = timeline;
+    preloaderTimelineRef.current = timeline;
 
     // Phase 1: Particles swarm drift
     timeline.to(tlState, { particlesProgress: 1.0, duration: 1.0, ease: "power1.inOut" });
@@ -940,13 +685,15 @@ export default function Home() {
     timeline.to(tlState, { suffixIoVal: 1.0, logoShiftX: -0.7, cameraX: 0.35, duration: 0.8, ease: "power2.out" });
     timeline.to(tlState, { suffixIoVal: 0.0, duration: 0.5, ease: "power2.in" }, "+=0.4");
 
+    // Phase 8: Morph AI suffix
     timeline.to(tlState, { suffixAiVal: 1.0, logoShiftX: -0.9, cameraX: 0.45, duration: 0.8, ease: "power2.out" });
     timeline.to(tlState, { suffixAiVal: 0.0, duration: 0.5, ease: "power2.in" }, "+=0.4");
 
+    // Phase 9: Morph ORG suffix
     timeline.to(tlState, { suffixOrgVal: 1.0, logoShiftX: -1.2, cameraX: 0.6, duration: 0.8, ease: "power2.out" });
     timeline.to(tlState, { suffixOrgVal: 0.0, logoShiftX: 0.0, cameraX: 0.0, duration: 0.7, ease: "power2.inOut" }, "+=0.4");
 
-    // Phase 8: Transition zoom into "O" portal
+    // Phase 10: Transition zoom into "O" portal
     timeline.to(tlState, {
       zoomProgress: 1.0,
       cameraX: 2.4,
@@ -965,16 +712,16 @@ export default function Home() {
     };
     window.addEventListener("resize", onResize);
 
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
     let frameId: number;
     let loopErrorCount = 0;
 
     const loop = () => {
-      if (introFinished.current) return;
+      if (preloaderFinishedRef.current) return;
       frameId = requestAnimationFrame(loop);
 
       try {
-        const elapsed = clock.getElapsedTime();
+        const elapsed = (performance.now() - startTime) / 1000;
 
         // Camera coordinates
         camera.position.x = tlState.cameraX;
@@ -1092,10 +839,79 @@ export default function Home() {
     };
   }, [isLoaded]);
 
-  // 5. Setup Scroll progress mapping to state and ref
+  // Lenis Scroll Setup
+  useEffect(() => {
+    // Lenis is initialized instantly so ScrollTrigger can bind properly underneath the intro
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+
+    const lenis = new Lenis({
+      duration: 1.4,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+    });
+
+    // Force lenis to reset completely
+    lenis.scrollTo(0, {
+        immediate: true,
+        force: true
+    });
+
+    ScrollTrigger.refresh();
+
+    const onScroll = () => {
+      ScrollTrigger.update();
+      setScrolled(window.scrollY > 40);
+    };
+
+    lenis.on("scroll", onScroll);
+    lenisRef.current = lenis;
+    if (typeof window !== "undefined") {
+      (window as any).lenis = lenis;
+    }
+
+    const updateLenis = (time: number) => {
+      lenis.raf(time);
+      requestAnimationFrame(updateLenis);
+    };
+    requestAnimationFrame(updateLenis);
+
+    return () => {
+      if (typeof window !== "undefined") {
+        (window as any).lenis = null;
+      }
+      lenis.destroy();
+    };
+  }, [isLoaded]);
+
+  // Hover listeners for links and interactive elements
   useEffect(() => {
     if (!isLoaded) return;
+    const addHoverClass = () => document.body.classList.add("hovering-link");
+    const removeHoverClass = () => document.body.classList.remove("hovering-link");
 
+    const setupInteractiveHover = () => {
+      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalBtn, .courseTag, [onClick]");
+      interactiveEls.forEach((el) => {
+        el.addEventListener("mouseenter", addHoverClass);
+        el.addEventListener("mouseleave", removeHoverClass);
+      });
+    };
+    setTimeout(setupInteractiveHover, 1000);
+
+    return () => {
+      const interactiveEls = document.querySelectorAll("a, button, [role='button'], .terminalBtn, .courseTag, [onClick]");
+      interactiveEls.forEach((el) => {
+        el.removeEventListener("mouseenter", addHoverClass);
+        el.removeEventListener("mouseleave", removeHoverClass);
+      });
+    };
+  }, [isLoaded]);
+
+  // Setup Scroll progress mapping to state and ref
+  useEffect(() => {
+    if (!isLoaded) return;
     const timer = setTimeout(() => {
       ScrollTrigger.create({
         trigger: `.${styles.editorialContent}`,
@@ -1127,10 +943,6 @@ export default function Home() {
     }
   };
 
-  const handleCourseSelect = (name: string) => {
-    // No-op for selection overlay panel as per simplified redesign
-  };
-
   return (
     <div className={styles.pageWrapper}>
       {errorLog && (
@@ -1140,265 +952,49 @@ export default function Home() {
         </div>
       )}
 
-      {/* Immersive background WebGL Canvas — wrapped in BackgroundManager for stable rendering */}
-      {mountEngine && (
-        <BackgroundManager>
-          <SemikolenEngine
-            theme={theme}
-            scrollRef={scrollRef}
-            scrollProgress={scrollProgress}
-            socialBurst={socialBurst}
-            activeProject={0}
-            onCourseSelect={handleCourseSelect}
-            physicsActive={physicsActive}
-            setPhysicsActive={setPhysicsActive}
-          />
-        </BackgroundManager>
-      )}
-
-      {/* Holographic HUD Overlay */}
-      {isLoaded && (
-        <SemikolenOverlay
-          theme={theme}
-          setTheme={setTheme}
-          scrollProgress={scrollProgress}
-          scrollToProgress={scrollToProgress}
-        />
-      )}
-
-      {/* Split-Screen Parallax Sticky Project Showcase */}
-      {isLoaded && (
-        <div
-          className={`${styles.splitShowcaseContainer} ${isShowcaseRange ? styles.splitShowcaseVisible : ""} ${isShowcaseInteractive ? styles.splitShowcaseInteractive : ""}`}
-          style={{ opacity: showcaseOpacity }}
-        >
-          {/* Left Column: Project details */}
-          <div className={styles.splitShowcaseLeft}>
-            {PROJECTS_LIST.map((proj, idx) => {
-              const isActive = activeProjectIdx === idx;
-              return (
-                <div
-                  key={proj.name}
-                  className={`${styles.projectDetailBlock} ${isActive ? styles.projectDetailActive : ""}`}
-                >
-                  <span className={styles.projectTag}>{proj.tag}</span>
-                  <h2 className={styles.projectTitle}>{proj.name}</h2>
-                  <p className={styles.projectDesc}>{proj.desc}</p>
-                  <button
-                    className={styles.projectCta}
-                    onClick={() => window.open(proj.url, "_blank")}
-                  >
-                    [ EXPLORE REPOSITORY ]
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Right Column: Scattered 3D Card Stack */}
-          <div className={styles.splitShowcaseRight}>
-            <div className={styles.cardDeck}>
-              {PROJECTS_LIST.map((proj, idx) => {
-                const isCurrentlyActive = activeProjectIdx === idx;
-                const cardStyle = getCardStyle(idx);
-                return (
-                  <div
-                    key={proj.name}
-                    className={`${styles.projectCard} ${isCurrentlyActive ? styles.cardActive : ""}`}
-                    style={cardStyle}
-                    onMouseMove={isCurrentlyActive ? handleCardMouseMove : undefined}
-                    onMouseLeave={isCurrentlyActive ? handleCardMouseLeave : undefined}
-                  >
-                    <div className={styles.cardInner}>
-                      <img
-                        src={proj.img}
-                        alt={proj.name}
-                        className={styles.cardImg}
-                      />
-                      <div className={styles.cardGloss} />
-                    </div>
-                    <div className={styles.cardMetadata}>
-                      <div className={styles.cardMetadataLeft}>
-                        <span>{proj.name}</span>
-                        <span>[v1.0.0]</span>
-                      </div>
-                      <div>{proj.meta}</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Jenga Universal Click Collapse Overlay & Prompt */}
-      {isLoaded && scrollProgress >= 0.50 && scrollProgress <= 0.65 && !physicsActive && (
+      {showPreloader && (
         <div 
-          className={styles.jengaPromptOverlay}
-          onClick={() => setPhysicsActive(true)}
+          className={styles.preloader} 
+          style={{ 
+            zIndex: 99999, 
+            position: 'fixed', 
+            inset: 0,
+            opacity: isLoaded ? 0 : 1, 
+            pointerEvents: isLoaded ? 'none' : 'auto',
+            transition: 'opacity 0.8s ease'
+          }}
         >
-          <div className={styles.jengaPromptText}>
-            TOUCH ANYWHERE TO BEGIN
-          </div>
-        </div>
-      )}
-
-      {/* 1. Cinematic Apple-Launch-Style 3D MacBook Preloader */}
-      <div className={`${styles.preloader} ${isLoaded ? styles.preloaderHidden : ""}`}>
-        <canvas ref={preloaderCanvasRef} className={styles.preloaderCanvas} />
-        {!isLoaded && (
+          <canvas ref={preloaderCanvasRef} className={styles.preloaderCanvas} />
           <button onClick={skipIntro} className={styles.skipButton}>
             Skip Intro
           </button>
-        )}
-      </div>
-
-
-
-      {/* Spaced Editorial Text Content Overlay */}
-      {isLoaded && (
-        <div className={styles.editorialContent}>
-          {/* Section 1: ABOUT (0.00 - 0.12) */}
-          <section className={styles.editorialSection} style={{ position: "relative" }}>
-            <div className={styles.heroGlowBackdrop} />
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>01</div>
-              <div className={styles.metaLabel}>ABOUT SEMIKOLEN</div>
-              <h1 className={styles.heroMainTitle}>
-                <span className={styles.textLine}>INNOVATIVE</span>
-                <span className={styles.textLine}>COLLABORATIVE</span>
-                <span className={styles.textLine}>
-                  SEMIKOLEN <span className={styles.sinceYear}>SINCE 2013</span>
-                </span>
-              </h1>
-              <p className={styles.editorialParagraph}>
-                At Semikolen, we are at the forefront of innovation in the realm of software engineering. We house a diverse portfolio of subsidiaries, each specializing in unique aspects of technology.
-              </p>
-              <p className={styles.editorialParagraph}>
-                We can help you navigate the ever-evolving landscape with our diverse expertise and innovative solutions.
-              </p>
-              <div className={styles.scrollIndicator}>
-                <span>SCROLL TO ENTER INDEX</span>
-                <div className={styles.indicatorLine} />
-              </div>
-            </div>
-          </section>
-
-          {/* Section 2: SEMIKOLEN.IO (0.12 - 0.25) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>02</div>
-              <div className={styles.metaLabel}>SOFTWARE POWERHOUSE // PILLAR I</div>
-              <h1 className={styles.massiveTitle}>SEMIKOLEN.IO</h1>
-              <p className={styles.editorialParagraph}>
-                Is our dedicated software engineering company, where we harness the power of code to create cutting-edge solutions. From bespoke applications to scalable software systems, SemiKolen.io is where the future is coded.
-              </p>
-            </div>
-          </section>
-
-          {/* Section 3: SEMIKOLEN.AI (0.25 - 0.38) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>03</div>
-              <div className={styles.metaLabel}>NEURAL INTELLIGENCE // PILLAR II</div>
-              <h1 className={styles.massiveTitle}>SEMIKOLEN.AI</h1>
-              <p className={styles.editorialParagraph}>
-                Leveraging the potential of Artificial Intelligence, SemiKolen.ai pioneers advancements in machine learning, natural language processing, and data analytics. Our AI-driven solutions are designed to transform industries and redefine possibilities.
-              </p>
-            </div>
-          </section>
-
-          {/* Section 4: SEMIKOLEN.ORG (0.38 - 0.50) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>04</div>
-              <div className={styles.metaLabel}>DIGITAL EDUCATION // PILLAR III</div>
-              <h1 className={styles.massiveTitle}>SEMIKOLEN.ORG</h1>
-              <p className={styles.editorialParagraph}>
-                Empowering the next generation of tech enthusiasts, SemiKolen.org serves as our training institute. Here, we nurture talent, providing hands-on learning experiences and industry-relevant education. We believe in shaping future leaders in the tech landscape.
-              </p>
-            </div>
-          </section>
-
-          {/* Section 5: REACTOR (0.50 - 0.65) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>05</div>
-              <div className={styles.metaLabel}>(COURSES)</div>
-              <h1 className={styles.massiveTitle}>REACTOR</h1>
-              <p className={styles.editorialParagraph}>
-                AT SEMIKOLEN.ORG, OUR VISION IS TO BE A DRIVING FORCE IN THE TECHNOLOGICAL EVOLUTION. WE STRIVE TO PUSH BOUNDARIES, INSPIRE INNOVATION, AND CONTRIBUTE TO A FUTURE WHERE TECHNOLOGY ENHANCES LIVES.
-              </p>
-              <p className={styles.editorialParagraphSub}>
-                [ HOVER AND CLICK THE GLOWING BLOCKS IN THE 3D JENGA TOWER TO EXPLORE AND COLLAPSE THE COURSE MODULES ]
-              </p>
-            </div>
-          </section>
-
-          {/* Section 6: PROJECTS (0.65 - 0.78) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>06</div>
-              <div className={styles.metaLabel}>PRODUCTION SANDBOXES // DEMOS</div>
-              <h1 className={styles.massiveTitle}>LATEST PROJECTS</h1>
-              <p className={styles.editorialParagraph}>
-                Discover some of our latest professional projects and see for yourself what we can build on concrete systems.
-              </p>
-              <div className={styles.projectList}>
-                <div className={styles.projectItem}>
-                  <strong>KENYA PLATFORM</strong> — Comprehensive government telemetry portal.
-                </div>
-                <div className={styles.projectItem}>
-                  <strong>SUPRABHAADAM PORTAL</strong> — High-scale real-time publishing dashboard.
-                </div>
-                <div className={styles.projectItem}>
-                  <strong>MARS EXPLORER HUD</strong> — Interactive robotics navigation simulator.
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 7: SYNAPSE (0.78 - 0.88) */}
-          <section className={styles.editorialSection}>
-            <div className={styles.sectionInner}>
-              <div className={styles.massiveNumber}>07</div>
-              <div className={styles.metaLabel}>MISSION THESIS // CORE VALUES</div>
-              <h1 className={styles.massiveTitle}>CONVERGENCE</h1>
-              <div className={styles.thesisGrid}>
-                <div className={styles.thesisCard}>
-                  <div className={styles.thesisNum}>01 // SYSTEMS</div>
-                  <h3>Expertise</h3>
-                  <p>Decades of combined experience in software engineering, AI algorithms, and digital education models.</p>
-                </div>
-                <div className={styles.thesisCard}>
-                  <div className={styles.thesisNum}>02 // FUTURES</div>
-                  <h3>Innovation</h3>
-                  <p>We stay ahead of the curve by aggressively adopting, training, and building inside emerging Web3 and ML technologies.</p>
-                </div>
-                <div className={styles.thesisCard}>
-                  <div className={styles.thesisNum}>03 // CONTEXT</div>
-                  <h3>Community</h3>
-                  <p>A deep commitment to open-source collaboration, student growth, and continuous lifelong technical learning.</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 8: PORTAL (0.88 - 1.00) */}
-          <ContactSection theme={theme} />
-
-          {/* Footer inside editorial flow */}
-          <footer className={styles.editorialFooter}>
-            <div className={styles.footerInner}>
-              <p>© {new Date().getFullYear()} Semikolen. Awwwards Portfolio Showcase.</p>
-              <p>Engineered by Antigravity AI using React, Three.js, GSAP and Lenis.</p>
-            </div>
-          </footer>
-
-          {/* Detail overlay removed for simplified product presentation */}
         </div>
       )}
+
+      {/* Main site rendered immediately underneath the intro */}
+      <CinematicScrollBackground scrollRef={scrollRef} theme={theme} />
+      <SemikolenOverlay theme={theme} scrollProgress={scrollProgress} scrollToProgress={scrollToProgress} />
+      <HeroSection />
+
+      {/* Spaced Editorial Text Content Overlay */}
+      <div className={styles.editorialContent}>
+            <AboutHorizontalSection />
+
+
+            {/* Section 6: SHOWCASE (0.55 - 0.70) */}
+            <ShowcaseGallery />
+
+            <CoursesSection />
+
+            {/* Section 7: PROJECTS (0.70 - 0.82) */}
+            {/* Section 8: SYNAPSE (0.82 - 0.91) */}
+            <ConvergenceSection />
+
+            {/* Section 9: PORTAL (0.91 - 1.00) */}
+            <ContactSection theme={theme} />
+
+        <InteractiveFooter />
+      </div>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 :root {
-  /* Default Theme: Light Mode (Warm Premium Workspace) */
-  --bg-primary: #F7F1E8;
-  --bg-secondary: #EFE5D8;
-  --bg-tertiary: #E4D4C2;
+  /* Default Theme: Light Mode (Warm Premium Alabaster Silk) */
+  --bg-primary: #cecac4;
+  --bg-secondary: #d7ccb8;
+  --bg-tertiary: #EAE2D5;
   --text-primary: #1e1b18; /* Rich coffee-black */
   --text-secondary: #A67B5B; /* Accent / details */
   --text-tertiary: #C89F7A;
@@ -14,7 +14,7 @@
   --accent-pink: #C89F7A;
   --accent-glow: rgba(166, 123, 91, 0.12);
   
-  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-bg: rgba(255, 255, 255, 0.65);
   --glass-border: rgba(166, 123, 91, 0.08);
   --glass-shadow: rgba(166, 123, 91, 0.04);
 
@@ -33,11 +33,11 @@
 }
 
 html[data-theme="dark"] {
-  /* Premium Dark Gray Technology Theme */
-  --bg-primary: #1A1F2B;
-  --bg-secondary: #22293B;
-  --bg-tertiary: #2C3345;
-  --text-primary: #F7F1E8; /* Warm off-white sand */
+  /* Premium Midnight Carbon & Cosmic Indigo Tech Theme */
+  --bg-primary: #06070B;
+  --bg-secondary: #0C0E15;
+  --bg-tertiary: #131722;
+  --text-primary: #FAF8F5; /* Warm off-white alabaster */
   --text-secondary: #7CA7FF; /* Blue highlight */
   --text-tertiary: #3B4257; /* Slate gray */
   
@@ -48,7 +48,7 @@ html[data-theme="dark"] {
   --accent-pink: #7CA7FF;
   --accent-glow: rgba(124, 167, 255, 0.15);
   
-  --glass-bg: rgba(26, 31, 43, 0.75);
+  --glass-bg: rgba(19, 23, 34, 0.75);
   --glass-border: rgba(124, 167, 255, 0.12);
   --glass-shadow: rgba(0, 0, 0, 0.15);
 
@@ -61,10 +61,6 @@ html[data-theme="dark"] {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-}
-
-body.is-loaded, body.is-loaded * {
-  cursor: none !important;
 }
 
 html, body {

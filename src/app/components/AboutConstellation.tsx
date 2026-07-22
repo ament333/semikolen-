@@ -48,10 +48,10 @@ const divisions: Division[] = [
 
 const palettes = {
   light: {
-    bg: "#F7F1E8",
-    shell: "#EFE5D8",
-    panel: "#F7F1E8",
-    glass: "#E4D4C2",
+    bg: "#FAF8F5",
+    shell: "#F4EFE6",
+    panel: "#FAF8F5",
+    glass: "#EAE2D5",
     accent: "#A67B5B",
     accent2: "#C89F7A",
     glow: "#FFD9A3",
@@ -59,14 +59,14 @@ const palettes = {
     beam: "#C89F7A",
   },
   dark: {
-    bg: "#1A1F2B",
-    shell: "#22293B",
-    panel: "#2C3345",
-    glass: "#3B4257",
+    bg: "#06070B",
+    shell: "#0C0E15",
+    panel: "#121622",
+    glass: "#1A2033",
     accent: "#7CA7FF",
     accent2: "#C89F7A",
     glow: "#7CA7FF",
-    text: "#F7F1E8",
+    text: "#FAF8F5",
     beam: "#7CA7FF",
   },
 };

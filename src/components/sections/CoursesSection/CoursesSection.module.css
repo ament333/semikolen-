@@ -1,0 +1,145 @@
+.coursesContainer {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  padding: 120px 0;
+  background: var(--bg-primary, #050505); /* MUST stay solid — do not remove fallback or make transparent */
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.coursesInner {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.header {
+  text-align: center;
+}
+
+.metaLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  color: var(--accent-cyan, #00f0ff);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: -0.02em;
+  font-family: var(--font-display), sans-serif;
+  text-transform: uppercase;
+}
+
+/* Desktop diagram */
+.diagramWrap {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  display: none;
+}
+
+.diagramSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.centerGlyph {
+  font-family: var(--font-mono), monospace;
+  font-size: 40px;
+  fill: var(--accent-cyan, #00f0ff);
+  transition: fill 0.3s ease;
+}
+
+.centerReadout {
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  fill: #000000;
+  transition: fill 0.3s ease;
+}
+
+.connector {
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease;
+}
+
+.node {
+  fill: var(--accent-cyan, #00f0ff);
+}
+
+.hitArea {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.nodeLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  fill: #000000;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+  transition: fill 0.25s ease;
+}
+
+.nodeGroup.isActive .connector {
+  stroke: var(--accent-cyan, #00f0ff);
+  stroke-width: 1.5;
+}
+
+.nodeGroup.isActive .nodeLabel {
+  fill: var(--accent-cyan, #00f0ff);
+}
+
+/* Mobile fallback */
+.mobileList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mobileChip {
+  padding: 16px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+@media (min-width: 880px) {
+  .diagramWrap {
+    display: block;
+  }
+  .mobileList {
+    display: none;
+  }
+}
+
+@media (max-width: 879px) {
+  .mobileList {
+    display: grid;
+  }
+}

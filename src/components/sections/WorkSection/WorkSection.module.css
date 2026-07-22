@@ -1,0 +1,496 @@
+.workSection {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  padding: 120px 0;
+  background: var(--bg-primary, #050505); /* MUST stay solid — do not remove fallback or make transparent */
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.workInner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.header {
+  text-align: center;
+}
+
+.metaLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  color: var(--accent-cyan, #00f0ff);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: -0.02em;
+  font-family: var(--font-display), sans-serif;
+  text-transform: uppercase;
+}
+
+/* ── Stage: sidebar + card deck ───────────────────────── */
+
+.stage {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.filterSidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.filterHeading {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.filterList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filterItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 4px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.25s ease, padding-left 0.25s ease;
+}
+
+.filterItem span {
+  color: var(--accent-cyan, #00f0ff);
+}
+
+.filterItem:hover {
+  color: #ffffff;
+  padding-left: 8px;
+}
+
+.filterItemActive {
+  color: #ffffff;
+  padding-left: 8px;
+}
+
+.resetButton {
+  margin-top: 8px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: var(--neon-border);
+  color: #ffffff;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.resetButton:hover {
+  box-shadow: var(--neon-shadow);
+  transform: translateY(-1px);
+}
+
+/* ── Card deck ─────────────────────────────────────────── */
+
+.cardDeck {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 460px;
+}
+
+.activeCardWrap {
+  position: relative;
+  z-index: 3;
+  width: min(560px, 100%);
+  height: 100%;
+}
+
+.activeCard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.12) inset;
+  animation: cardSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes cardSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.activeCardImage {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.5;
+}
+
+.modelViewerWrap {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, #14161c 0%, #06070b 100%);
+  cursor: grab;
+  touch-action: none;
+}
+
+.modelViewerWrap:active {
+  cursor: grabbing;
+}
+
+.modelViewerCanvas {
+  width: 100%;
+  height: 100%;
+}
+
+.modelToggleBtn {
+  position: absolute;
+  z-index: 5;
+  top: 16px;
+  right: 16px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: var(--neon-border);
+  color: #ffffff;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.modelToggleBtn:hover {
+  box-shadow: var(--neon-shadow);
+  transform: translateY(-1px);
+}
+
+.activeCardOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 32px;
+  background: linear-gradient(180deg, rgba(6, 7, 11, 0.1) 0%, rgba(6, 7, 11, 0.92) 78%);
+}
+
+.activeCardTag {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: var(--accent-cyan, #00f0ff);
+  text-transform: uppercase;
+}
+
+.activeCardTitle {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.glitchChar {
+  display: inline-block;
+  white-space: pre;
+  animation: glitchCharIn 0.5s calc(var(--i) * 22ms) both;
+}
+
+@keyframes glitchCharIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) skewX(-8deg);
+    filter: blur(4px);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(0) skewX(4deg);
+    filter: blur(0);
+    text-shadow: 2px 0 var(--accent-cyan, #00f0ff), -2px 0 #ff3fa4;
+  }
+  70% {
+    text-shadow: none;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    text-shadow: none;
+  }
+}
+
+.activeCardDesc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.75);
+  max-width: 46ch;
+}
+
+.activeCardMeta {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.activeCardLink {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: var(--neon-border);
+  color: #ffffff;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.activeCardLink:hover {
+  box-shadow: var(--neon-shadow);
+  transform: translateY(-1px);
+}
+
+/* Prev/next peeking cards */
+
+.peekCard {
+  position: absolute;
+  z-index: 1;
+  top: 10%;
+  width: 220px;
+  height: 80%;
+  border-radius: 20px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  padding: 0;
+  filter: brightness(0.4) saturate(0.7) blur(1px);
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.peekCard:hover {
+  filter: brightness(0.6) saturate(0.9) blur(0);
+}
+
+.peekPrev {
+  left: 0;
+  transform: rotate(-4deg);
+}
+
+.peekPrev:hover {
+  transform: rotate(-4deg) translateX(-4px);
+}
+
+.peekNext {
+  right: 0;
+  transform: rotate(4deg);
+}
+
+.peekNext:hover {
+  transform: rotate(4deg) translateX(4px);
+}
+
+/* ── Nav controls ──────────────────────────────────────── */
+
+.navControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.navArrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  border: var(--neon-border);
+  color: #ffffff;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.navArrow:hover {
+  box-shadow: var(--neon-shadow);
+  transform: translateY(-1px);
+}
+
+.navCounter {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ── Paint-splash transition overlay ──────────────────── */
+
+.splashOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.splashBlob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140vmax;
+  height: 140vmax;
+  margin-left: -70vmax;
+  margin-top: -70vmax;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0);
+  filter: blur(70px);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.splashBlob:nth-child(1) {
+  background: radial-gradient(circle, #ff3fa4, transparent 65%);
+}
+
+.splashBlob:nth-child(2) {
+  background: radial-gradient(circle, var(--accent-cyan, #7ca7ff), transparent 65%);
+}
+
+.splashBlob:nth-child(3) {
+  background: radial-gradient(circle, #ff9d4d, transparent 65%);
+}
+
+.glitchBar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  opacity: 0;
+  transform: scaleY(0);
+  mix-blend-mode: difference;
+  will-change: transform, opacity;
+}
+
+/* ── Responsive ────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .stage {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .filterSidebar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filterHeading {
+    width: 100%;
+  }
+
+  .filterList {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .filterItem {
+    border-bottom: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    padding: 8px 14px;
+  }
+
+  .filterItem:hover,
+  .filterItemActive {
+    padding-left: 14px;
+  }
+
+  .cardDeck {
+    height: 520px;
+  }
+
+  .peekCard {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .cardDeck {
+    height: 560px;
+  }
+
+  .activeCardOverlay {
+    padding: 22px;
+  }
+}

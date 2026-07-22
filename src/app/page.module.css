@@ -7,12 +7,6 @@
 
 /* Fixed Full-Screen Background WebGL Canvas — defined once below at z-index: 1 */
 
-.backgroundCanvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 /* INTRO PRELOADER: Premium warm sand typography reveal stage */
 .preloader {
   position: fixed;
@@ -20,7 +14,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: #F5EFE6; /* Warm sand/beige environment */
+  background-color: #FAF8F5; /* Premium Alabaster Silk */
   z-index: 10000;
   overflow: hidden;
   transition: transform 1.2s cubic-bezier(0.85, 0, 0.15, 1);
@@ -66,6 +60,14 @@
   background: rgba(166, 123, 91, 0.15);
   box-shadow: 0 0 15px rgba(166, 123, 91, 0.15);
 }
+
+.backgroundCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+
 
 /* Glassmorphic Navbar */
 .navbar {
@@ -1540,73 +1542,103 @@
   background: rgba(124, 167, 255, 0.05);
 }
 
-/* ─── Projects List ─── */
-.projectList {
+/* ─── Thesis (Convergence) Grid & Parallax ─── */
+.thesisSection {
+  position: relative;
+  background-image: url('/image/convergence_bg.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* Creates the beautiful scroll parallax effect */
+  background-repeat: no-repeat;
+  color: white; 
+  padding-top: 140px !important;
+  padding-bottom: 140px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.thesisSection::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(135deg, rgba(8, 8, 12, 0.85) 0%, rgba(12, 12, 16, 0.6) 100%);
+  backdrop-filter: blur(2px);
+  z-index: 1;
+}
+
+.thesisSection .sectionInner {
+  position: relative;
+  z-index: 2; /* Sit above the background overlay */
+  width: 100%;
+  max-width: 1000px;
+}
+
+.thesisSection .massiveTitle,
+.thesisSection .massiveNumber {
+  color: #ffffff;
+}
+
+.thesisSection .massiveNumber {
+  opacity: 0.15;
+}
+
+.thesisGrid {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  margin-top: 20px;
-}
-
-.projectItem {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  border-left: 2px solid var(--accent);
-  padding-left: 16px;
-}
-
-.projectItem strong {
-  color: var(--text-primary);
-  font-family: var(--font-mono), monospace;
-  letter-spacing: 0.05em;
-}
-
-/* ─── Thesis (Convergence) Grid ─── */
-.thesisGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
-  margin-top: 30px;
+  gap: 60px;
+  margin-top: 60px;
+  max-width: 800px;
 }
 
 .thesisCard {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  padding: 24px;
-  border-radius: 4px;
-  transition: border-color 0.3s ease;
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+  padding: 0;
+  box-shadow: none;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  position: relative;
 }
 
 .thesisCard:hover {
-  border-color: var(--accent);
+  transform: translateX(10px);
 }
 
 .thesisNum {
   font-family: var(--font-mono), monospace;
-  font-size: 0.65rem;
-  color: var(--accent);
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.25em;
   margin-bottom: 12px;
+  border-bottom: none;
+  padding-bottom: 0;
+  text-transform: uppercase;
+  font-weight: 500;
 }
 
 .thesisCard h3 {
-  font-size: 1.2rem;
-  color: var(--text-primary);
-  margin: 0 0 12px 0;
-  text-transform: uppercase;
-  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 300;
+  color: #ffffff;
+  margin: 0 0 16px 0;
+  text-transform: none;
+  letter-spacing: -0.02em;
 }
 
 .thesisCard p {
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.7);
   margin: 0;
+  font-weight: 300;
 }
 
 /* ─── Premium Contact Section Redesign (Minimal Luxury) ─── */
 .premiumContactSection {
   position: relative;
+  z-index: 10; /* Put above the fixed background 3D canvas so mouse events work */
   width: 100%;
   min-height: 100vh;
   display: flex;
@@ -1614,6 +1646,36 @@
   justify-content: center;
   padding: 120px 10vw 80px;
   box-sizing: border-box;
+  pointer-events: auto; /* Enable mouse hover and click events! */
+}
+
+/* Screen-Wide Ambient Social Background Takeover */
+.premiumContactScreenBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.05);
+  transition: 
+    opacity 0.75s cubic-bezier(0.25, 1, 0.5, 1), 
+    transform 1.0s cubic-bezier(0.25, 1, 0.5, 1);
+  pointer-events: none;
+}
+
+.premiumContactScreenBg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg-primary);
+  opacity: 0.84; /* Tint color blending matches theme for readable text contrast */
+}
+
+.premiumContactScreenBg.visible {
+  opacity: 1;
+  transform: scale(1.0);
 }
 
 /* Background Lottie Animation Wrapper */
@@ -1646,6 +1708,8 @@
   width: 100%;
   max-width: 1200px;
   align-items: start;
+  position: relative;
+  z-index: 2; /* Put above the background Lottie animation player */
 }
 
 .premiumContactLeft {
@@ -1663,12 +1727,13 @@
 }
 
 .premiumContactHeading {
+  font-family: "Arial Black", Gadget, sans-serif;
   font-size: clamp(2.5rem, 5vw, 4.5rem);
-  font-weight: 300;
+  font-weight: 900;
   line-height: 1.1;
   letter-spacing: -0.03em;
   color: var(--text-primary);
-  text-transform: none;
+  text-transform: uppercase;
 }
 
 .premiumContactRight {
@@ -1793,7 +1858,7 @@
 
 .premiumContactInfo {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 40px;
 }
 
@@ -1847,6 +1912,203 @@
   margin: 0;
 }
 
+.premiumOfficeEntry {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.premiumOfficeTag {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+/* ─── Send Resume CTA + Modal ─── */
+.sendResumeButton {
+  margin-top: 36px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--text-primary);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+
+.sendResumeButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-2px);
+}
+
+:global([data-theme="light"]) .sendResumeButton {
+  border-color: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+:global([data-theme="light"]) .sendResumeButton:hover {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.3);
+}
+
+.resumeModalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.resumeModal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  padding: 40px;
+  border-radius: 20px;
+  background: rgba(20, 20, 24, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  color: var(--text-primary);
+}
+
+:global([data-theme="light"]) .resumeModal {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.resumeModalClose {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.resumeModalTitle {
+  font-size: 1.4rem;
+  font-weight: 300;
+  margin: 8px 0 24px;
+  color: var(--text-primary);
+}
+
+.resumeForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.resumeInput,
+.resumeTextarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: none;
+  transition: border-color 0.2s ease;
+}
+
+.resumeInput:focus,
+.resumeTextarea:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+:global([data-theme="light"]) .resumeInput,
+:global([data-theme="light"]) .resumeTextarea {
+  border-color: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.resumeFileLabel {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.resumeFileLabel:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+:global([data-theme="light"]) .resumeFileLabel {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+.resumeFileInput {
+  display: none;
+}
+
+.resumeHint {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  opacity: 0.75;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.resumeSubmitButton {
+  margin-top: 8px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  border: none;
+  background: var(--text-primary);
+  color: var(--bg-primary, #0a0a0f);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: opacity 0.2s ease;
+}
+
+.resumeSubmitButton:hover {
+  opacity: 0.85;
+}
+
 /* ─── Editorial Footer ─── */
 .editorialFooter {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
@@ -1865,66 +2127,6 @@
 
 .footerInner p {
   margin: 0;
-}
-
-/* ─── Hero Custom Title & Backdrop ─── */
-.heroGlowBackdrop {
-  position: absolute;
-  top: 50%;
-  left: 20%;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(124, 167, 255, 0.08) 0%, rgba(124, 167, 255, 0.02) 40%, transparent 70%);
-  transform: translate(-50%, -50%);
-  filter: blur(50px);
-  pointer-events: none;
-  z-index: -1;
-  animation: slowPulse 10s ease-in-out infinite;
-}
-
-.heroMainTitle {
-  font-size: clamp(3rem, 7vw, 6.5rem);
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-  color: var(--text-primary);
-  margin: 10px 0 30px 0;
-  text-transform: uppercase;
-  font-family: var(--font-display);
-  display: flex;
-  flex-direction: column;
-}
-
-.textLine {
-  display: block;
-  position: relative;
-}
-
-.sinceYear {
-  font-family: var(--font-mono), monospace;
-  font-size: clamp(0.75rem, 1.8vw, 1.3rem);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--accent);
-  vertical-align: middle;
-  margin-left: 15px;
-  border: 1px solid rgba(124, 167, 255, 0.35);
-  padding: 4px 12px;
-  border-radius: 4px;
-  display: inline-block;
-  transform: translateY(-8px);
-  background: rgba(124, 167, 255, 0.05);
-}
-
-@keyframes slowPulse {
-  0%, 100% {
-    opacity: 0.7;
-    transform: translate(-50%, -50%) scale(1.0);
-  }
-  50% {
-    opacity: 1.1;
-    transform: translate(-50%, -50%) scale(1.15);
-  }
 }
 
 @keyframes blink {
@@ -2571,5 +2773,75 @@
   }
 }
 
+/* ─── Typography Preloader Styles ─── */
+.loaderLogoContainer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 2;
+  color: #3b2a1a; /* Dark warm bronze/brown */
+}
 
+.loaderLogo {
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 12px;
+  opacity: 0;
+  animation: logoPulse 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.loaderTitle {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  margin: 0 0 8px 0;
+  opacity: 0;
+  animation: textFadeUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+  text-transform: uppercase;
+}
+
+.loaderSubtitle {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  margin: 0;
+  color: rgba(59, 42, 26, 0.55);
+  opacity: 0;
+  animation: textFadeUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+  text-transform: uppercase;
+}
+
+@keyframes logoPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+    filter: blur(10px);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes textFadeUp {
+  0% {
+    transform: translateY(15px);
+    opacity: 0;
+    filter: blur(5px);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
 

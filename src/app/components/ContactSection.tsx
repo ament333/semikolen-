@@ -4,129 +4,70 @@ import React, { useState } from "react";
 import styles from "../page.module.css";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
+import SocialGlassPanel from "../../components/SocialGlassPanel/SocialGlassPanel";
 
-const DotLottieReact = dynamic(
-  () => import("@lottiefiles/dotlottie-react").then((mod) => mod.DotLottieReact),
-  { ssr: false }
-);
-
-interface SocialItem {
-  name: "Instagram" | "LinkedIn" | "X";
-  url: string;
-}
-
-const SOCIAL_LINKS: SocialItem[] = [
-  { name: "Instagram", url: "https://www.instagram.com/semikolen_/" },
-  { name: "LinkedIn", url: "https://www.linkedin.com/company/semikolen-finishing-school/" },
-  { name: "X", url: "https://x.com/bairuhatech_" }
-];
 
 export default function ContactSection({ theme }: { theme: "light" | "dark" }) {
-  const [clickedPlatform, setClickedPlatform] = useState<string | null>(null);
+  const [hoveredSocial, setHoveredSocial] = useState<"instagram" | "linkedin" | "x" | null>(null);
+  const [showResumeModal, setShowResumeModal] = useState(false);
+  const [resumeName, setResumeName] = useState("");
+  const [resumeEmail, setResumeEmail] = useState("");
+  const [resumeMessage, setResumeMessage] = useState("");
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
 
-  const handleSocialClick = (e: React.MouseEvent<HTMLAnchorElement>, item: SocialItem) => {
+  function handleResumeSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (clickedPlatform) return;
-    
-    // Open tab synchronously to bypass popup blocker and prevent React re-render cancellation
-    window.open(item.url, "_blank");
-    
-    setClickedPlatform(item.name);
-    
-    const overlay = document.getElementById("social-zoom-overlay");
-    const logoImg = document.getElementById("social-zooming-logo") as HTMLImageElement;
-    if (!overlay || !logoImg) return;
 
-    // Set correct source image
-    logoImg.src = `/image/${item.name === "X" ? "x.png" : `${item.name}.png`}`;
-    
-    // Make overlay interactive
-    overlay.style.pointerEvents = "auto";
+    const subject = `Resume Submission - ${resumeName}`;
+    const bodyLines = [
+      `Name: ${resumeName}`,
+      `Email: ${resumeEmail}`,
+      resumeMessage ? `Message: ${resumeMessage}` : null,
+      "",
+      resumeFile
+        ? `Please remember to attach your resume file (${resumeFile.name}) before sending — it can't be attached automatically.`
+        : "Please remember to attach your resume file before sending.",
+    ].filter(Boolean);
 
-    const tl = gsap.timeline();
-    
-    // Fade in overlay backdrop
-    tl.fromTo(
-      overlay,
-      { opacity: 0, backdropFilter: "blur(0px)" },
-      { opacity: 1, backdropFilter: "blur(12px)", duration: 0.4, ease: "power2.out" }
-    );
-    
-    // Zoom in logo & expand drop shadow glow
-    tl.fromTo(
-      logoImg,
-      { scale: 0.5, opacity: 0 },
-      { 
-        scale: 3.5, 
-        opacity: 1, 
-        filter: theme === "dark" 
-          ? "brightness(0) invert(1) drop-shadow(0 0 30px rgba(255, 255, 255, 0.75))" 
-          : "brightness(0) drop-shadow(0 0 30px rgba(0, 0, 0, 0.35))",
-        duration: 0.45, 
-        ease: "back.out(1.5)" 
-      },
-      "<" // start simultaneously
-    );
+    const mailtoUrl = `mailto:mail@semikolen.com?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
 
-    // Zoom past camera and fade out overlay after 0.9s
-    setTimeout(() => {
-      const closeTl = gsap.timeline({
-        onComplete: () => {
-          overlay.style.pointerEvents = "none";
-          setClickedPlatform(null);
-        }
-      });
-      closeTl.to(logoImg, { scale: 4.5, opacity: 0, duration: 0.3, ease: "power2.in" });
-      closeTl.to(overlay, { opacity: 0, backdropFilter: "blur(0px)", duration: 0.3 }, "<");
-    }, 900);
-  };
+    window.location.href = mailtoUrl;
+    setShowResumeModal(false);
+    setResumeName("");
+    setResumeEmail("");
+    setResumeMessage("");
+    setResumeFile(null);
+  }
 
   return (
     <section className={styles.premiumContactSection}>
-      {/* Background Lottie Animation */}
-      <div className={styles.premiumContactLottieBg}>
-        <DotLottieReact
-          src="https://lottie.host/0267a337-ec47-4d84-93ff-0264d4fa0ceb/q7JBQzUvD3.lottie"
-          loop
-          autoplay
-        />
-      </div>
+      {/* Dynamic Screen-Wide Ambient Background */}
+      <div
+        className={`${styles.premiumContactScreenBg} ${hoveredSocial ? styles.visible : ""}`}
+        style={{
+          backgroundImage: hoveredSocial ? `url("/images/social/${hoveredSocial}-bg.jpg")` : 'none',
+        }}
+      />
+
+
 
       <div className={styles.premiumContactContainer}>
         {/* Left Column: Heading and Tag */}
         <div className={styles.premiumContactLeft}>
           <div className={styles.premiumContactTag}>LET'S CRAFT TOGETHER</div>
           <h2 className={styles.premiumContactHeading}>
-            Ready to embark<br />
-            on a journey<br />
-            with us?
+            READY TO EMBARK<br />
+            ON A JOURNEY<br />
+            WITH US?
           </h2>
         </div>
 
         {/* Right Column: Interactive Social Links & Text details */}
         <div className={styles.premiumContactRight}>
           <div className={styles.premiumSocialList}>
-            {SOCIAL_LINKS.map((item) => {
-              const imgName = item.name === "X" ? "x.png" : `${item.name}.png`;
-              return (
-                <a
-                  key={item.name}
-                  href={item.url}
-                  onClick={(e) => handleSocialClick(e, item)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.premiumSocialLogoLink}
-                  aria-label={item.name}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`/image/${imgName}`}
-                    className={styles.premiumSocialLogoImg}
-                    alt={item.name}
-                  />
-                </a>
-              );
-            })}
+            <SocialGlassPanel onHoverChange={setHoveredSocial} />
           </div>
 
           {/* Thin layout divider line */}
@@ -148,26 +89,94 @@ export default function ContactSection({ theme }: { theme: "light" | "dark" }) {
             {/* Offices & Locations */}
             <div className={styles.premiumInfoBlock}>
               <div className={styles.premiumInfoLabel}>LOCATIONS</div>
-              <p className={styles.premiumLocationText}>Calicut, Kerala, India</p>
-              <p className={styles.premiumLocationText}>UAE Head Office</p>
+              <div className={styles.premiumOfficeEntry}>
+                <span className={styles.premiumOfficeTag}>Head Office</span>
+                <p className={styles.premiumLocationText}>Semikolen — UAE</p>
+              </div>
+              <div className={styles.premiumOfficeEntry}>
+                <span className={styles.premiumOfficeTag}>Branch Office</span>
+                <p className={styles.premiumLocationText}>
+                  Puthuppady, Calicut, Kerala, India - 673586
+                </p>
+              </div>
             </div>
           </div>
+
+          {/* Careers / Resume submission */}
+          <button
+            type="button"
+            className={styles.sendResumeButton}
+            onClick={() => setShowResumeModal(true)}
+          >
+            SEND RESUME <span aria-hidden="true">&rarr;</span>
+          </button>
         </div>
       </div>
 
-      {/* Zoom overlay portal container */}
-      <div 
-        id="social-zoom-overlay" 
-        className={styles.premiumBlurBackdrop}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          id="social-zooming-logo"
-          src={undefined}
-          className={styles.premiumZoomingLogo}
-          alt="Zooming Logo"
-        />
-      </div>
+      {showResumeModal && (
+        <div
+          className={styles.resumeModalBackdrop}
+          onClick={() => setShowResumeModal(false)}
+        >
+          <div
+            className={styles.resumeModal}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className={styles.resumeModalClose}
+              onClick={() => setShowResumeModal(false)}
+              aria-label="Close"
+            >
+              &times;
+            </button>
+
+            <div className={styles.premiumInfoLabel}>JOIN THE TEAM</div>
+            <h3 className={styles.resumeModalTitle}>Send us your resume</h3>
+
+            <form className={styles.resumeForm} onSubmit={handleResumeSubmit}>
+              <input
+                type="text"
+                required
+                placeholder="Your name"
+                className={styles.resumeInput}
+                value={resumeName}
+                onChange={(e) => setResumeName(e.target.value)}
+              />
+              <input
+                type="email"
+                required
+                placeholder="Your email"
+                className={styles.resumeInput}
+                value={resumeEmail}
+                onChange={(e) => setResumeEmail(e.target.value)}
+              />
+              <textarea
+                placeholder="A few words about yourself (optional)"
+                className={styles.resumeTextarea}
+                value={resumeMessage}
+                onChange={(e) => setResumeMessage(e.target.value)}
+                rows={3}
+              />
+              <label className={styles.resumeFileLabel}>
+                {resumeFile ? resumeFile.name : "Attach your resume (PDF/DOC)"}
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  className={styles.resumeFileInput}
+                  onChange={(e) => setResumeFile(e.target.files?.[0] ?? null)}
+                />
+              </label>
+              <p className={styles.resumeHint}>
+                This opens your email app with everything pre-filled — just attach the file above before hitting send there.
+              </p>
+              <button type="submit" className={styles.resumeSubmitButton}>
+                SEND <span aria-hidden="true">&rarr;</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

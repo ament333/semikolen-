@@ -7,25 +7,24 @@ type Theme = "light" | "dark";
 
 interface SemikolenOverlayProps {
   theme: Theme;
-  setTheme: (t: Theme) => void;
   scrollProgress: number;
   scrollToProgress: (pct: number) => void;
 }
 
 const SCENES = [
-  { name: "ABOUT", range: [0, 0.12] },
-  { name: "ENGINEERING", range: [0.12, 0.25] },
-  { name: "INTELLIGENCE", range: [0.25, 0.38] },
-  { name: "EDUCATION", range: [0.38, 0.50] },
-  { name: "REACTOR", range: [0.50, 0.65] },
-  { name: "PROJECTS", range: [0.65, 0.80] },
-  { name: "SYNAPSE", range: [0.80, 0.90] },
-  { name: "PORTAL", range: [0.90, 1.0] },
+  { name: "ABOUT", range: [0, 0.11] },
+  { name: "ENGINEERING", range: [0.11, 0.22] },
+  { name: "INTELLIGENCE", range: [0.22, 0.33] },
+  { name: "EDUCATION", range: [0.33, 0.44] },
+  { name: "REACTOR", range: [0.44, 0.55] },
+  { name: "SHOWCASE", range: [0.55, 0.70] },
+  { name: "PROJECTS", range: [0.70, 0.82] },
+  { name: "SYNAPSE", range: [0.82, 0.91] },
+  { name: "PORTAL", range: [0.91, 1.0] },
 ];
 
 export default function SemikolenOverlay({
   theme,
-  setTheme,
   scrollProgress,
   scrollToProgress,
 }: SemikolenOverlayProps) {
@@ -52,50 +51,12 @@ export default function SemikolenOverlay({
             <span className={styles.statLabel}>CORE LOAD:</span>
             <span className={styles.statVal}>{coreLoad}%</span>
           </div>
-          <button
-            className={styles.themeToggle}
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            aria-label="Toggle visual theme"
-          >
-            {theme === "light" ? "◐ LIGHT_MD" : "◑ DARK_MD"}
-          </button>
         </div>
       </header>
 
-      {/* ─── HUD Left: Dimension Navigation Grid ─── */}
-      <nav className={`${styles.hudLeftNav} ${styles.interactive}`}>
-        <div className={styles.hudNavTitle}>DIMENSIONAL INDEX</div>
-        <div className={styles.hudNavList}>
-          {SCENES.map((scene, idx) => {
-            const isActive = currentSceneIdx === idx;
-            const midProgress = (scene.range[0] + scene.range[1]) / 2;
-            return (
-              <button
-                key={scene.name}
-                className={`${styles.hudNavItem} ${isActive ? styles.hudNavItemActive : ""}`}
-                onClick={() => scrollToProgress(midProgress)}
-              >
-                <span className={styles.hudNavItemIndex}>0{idx + 1}</span>
-                <span className={styles.hudNavItemName}>{scene.name}</span>
-                {isActive && <span className={styles.hudNavItemCursor}>■</span>}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
 
-      {/* ─── HUD Footer Details ─── */}
-      <footer className={styles.footerBar}>
-        <div className={styles.scrollPrompt}>
-          <span>ALTITUDE ANOMALY // INBOUND SCENE: {activeScene.name}</span>
-          <div className={styles.scrollLine} />
-        </div>
-        <div className={styles.techCredits}>
-          <span>LATENCY: 14MS // GL_STAGE: CONVERGED</span>
-          <br />
-          <span>© SEMIKOLEN EST. 2013</span>
-        </div>
-      </footer>
+
+
     </div>
   );
 }

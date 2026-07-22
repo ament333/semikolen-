@@ -18,10 +18,7 @@ export default function InteractiveFooter() {
         </div>
       </div>
 
-      <div className={styles.footerInner}>
-        <p>© {new Date().getFullYear()} Semikolen. Awwwards Portfolio Showcase.</p>
-        <p>Engineered by Antigravity AI using React, Three.js, GSAP and Lenis.</p>
-      </div>
+
     </footer>
   );
 }

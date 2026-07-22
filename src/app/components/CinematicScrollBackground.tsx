@@ -273,7 +273,6 @@ export default function CinematicScrollBackground({
         zIndex: 0,
         overflow: "hidden",
         pointerEvents: "none",
-        transition: "background-color 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
       }}
     >
       {/* Orb 1 */}
@@ -285,8 +284,7 @@ export default function CinematicScrollBackground({
           filter: "blur(130px)",
           opacity: theme === "dark" ? 0.32 : 0.45,
           transform: "translate(-50%, -50%)",
-          transition: "background-color 0.8s ease, width 0.8s ease, height 0.8s ease",
-          willChange: "left, top, width, height",
+          willChange: "left, top, width, height, background-color",
         }}
       />
       {/* Orb 2 */}
@@ -298,8 +296,7 @@ export default function CinematicScrollBackground({
           filter: "blur(140px)",
           opacity: theme === "dark" ? 0.28 : 0.42,
           transform: "translate(-50%, -50%)",
-          transition: "background-color 0.8s ease, width 0.8s ease, height 0.8s ease",
-          willChange: "left, top, width, height",
+          willChange: "left, top, width, height, background-color",
         }}
       />
       {/* Orb 3 */}
@@ -311,8 +308,7 @@ export default function CinematicScrollBackground({
           filter: "blur(120px)",
           opacity: theme === "dark" ? 0.25 : 0.38,
           transform: "translate(-50%, -50%)",
-          transition: "background-color 0.8s ease, width 0.8s ease, height 0.8s ease",
-          willChange: "left, top, width, height",
+          willChange: "left, top, width, height, background-color",
         }}
       />
     </div>

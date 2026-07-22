@@ -6,9 +6,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-image: url("/images/fb.jpg");
-  background-size: cover;
-  background-position: center;
 }
 
 .backgroundCanvas {
@@ -51,7 +48,7 @@
   font-size: clamp(3rem, 7.5vw, 7.5rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
-  color: #FAF8F5; /* Premium warm off-white alabaster for visibility */
+  color: #17140f; /* Dark warm charcoal for contrast against the light-theme sky */
   text-transform: uppercase;
   white-space: nowrap;
   user-select: none;

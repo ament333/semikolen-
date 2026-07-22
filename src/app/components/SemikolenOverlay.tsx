@@ -54,40 +54,9 @@ export default function SemikolenOverlay({
         </div>
       </header>
 
-      {/* ─── HUD Left: Dimension Navigation Grid ─── */}
-      <nav className={`${styles.hudLeftNav} ${styles.interactive}`}>
-        <div className={styles.hudNavTitle}>DIMENSIONAL INDEX</div>
-        <div className={styles.hudNavList}>
-          {SCENES.map((scene, idx) => {
-            const isActive = currentSceneIdx === idx;
-            const midProgress = (scene.range[0] + scene.range[1]) / 2;
-            return (
-              <button
-                key={scene.name}
-                className={`${styles.hudNavItem} ${isActive ? styles.hudNavItemActive : ""}`}
-                onClick={() => scrollToProgress(midProgress)}
-              >
-                <span className={styles.hudNavItemIndex}>{idx + 1 < 10 ? "0" : ""}{idx + 1}</span>
-                <span className={styles.hudNavItemName}>{scene.name}</span>
-                {isActive && <span className={styles.hudNavItemCursor}>■</span>}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
 
-      {/* ─── HUD Footer Details ─── */}
-      <footer className={styles.footerBar}>
-        <div className={styles.scrollPrompt}>
-          <span>ALTITUDE ANOMALY // INBOUND SCENE: {activeScene.name}</span>
-          <div className={styles.scrollLine} />
-        </div>
-        <div className={styles.techCredits}>
-          <span>LATENCY: 14MS // GL_STAGE: CONVERGED</span>
-          <br />
-          <span>© SEMIKOLEN EST. 2013</span>
-        </div>
-      </footer>
+
+
     </div>
   );
 }

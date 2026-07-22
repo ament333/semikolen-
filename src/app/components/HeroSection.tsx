@@ -4,7 +4,15 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import dynamic from "next/dynamic";
 import styles from "./HeroSection.module.css";
+
+const HeroBackScene = dynamic(() => import("./HeroScene3D").then((m) => m.HeroBackScene), {
+  ssr: false,
+});
+const HeroFrontScene = dynamic(() => import("./HeroScene3D").then((m) => m.HeroFrontScene), {
+  ssr: false,
+});
 
 // Register GSAP plugins
 if (typeof window !== "undefined") {
@@ -40,7 +48,6 @@ interface LetterParticle {
 
 export default function HeroSection() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const bgCanvasRef = useRef<HTMLCanvasElement>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const typographyInnerRef = useRef<HTMLDivElement>(null);
   
@@ -90,174 +97,15 @@ export default function HeroSection() {
     return () => observer.disconnect();
   }, []);
 
-  // Set up background grain, dust, and canvas rendering
+  // Global mouse tracking that drives the R3F camera parallax rig (shared by
+  // both the back and front hero canvases via mouseRef).
   useEffect(() => {
-    const bgCanvas = bgCanvasRef.current;
-    if (!bgCanvas) return;
-    const ctx = bgCanvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId: number;
-    let width = bgCanvas.clientWidth;
-    let height = bgCanvas.clientHeight;
-
-    const resizeCanvas = () => {
-      width = bgCanvas.clientWidth;
-      height = bgCanvas.clientHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      bgCanvas.width = width * dpr;
-      bgCanvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
+    const handleMouseMove = (e: MouseEvent) => {
+      mouseRef.current.targetX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseRef.current.targetY = (e.clientY / window.innerHeight) * 2 - 1;
     };
-
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-
-    // Generate paper noise texture pattern
-    const noiseCanvas = document.createElement("canvas");
-    noiseCanvas.width = 128;
-    noiseCanvas.height = 128;
-    const noiseCtx = noiseCanvas.getContext("2d");
-    if (noiseCtx) {
-      const imgData = noiseCtx.createImageData(128, 128);
-      const data = imgData.data;
-      for (let i = 0; i < data.length; i += 4) {
-        const value = Math.floor(Math.random() * 255);
-        data[i] = value;
-        data[i + 1] = value;
-        data[i + 2] = value;
-        data[i + 3] = 12; // Very faint opacity for compositing (~4.7%)
-      }
-      noiseCtx.putImageData(imgData, 0, 0);
-      noisePatternRef.current = ctx.createPattern(noiseCanvas, "repeat");
-    }
-
-    // Initialize dust particles
-    const initDust = () => {
-      const count = 60;
-      const dust: DustParticle[] = [];
-      for (let i = 0; i < count; i++) {
-        dust.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.15,
-          vy: (Math.random() - 0.5) * 0.15,
-          size: Math.random() * 1.5 + 0.5,
-          opacity: 0,
-          maxOpacity: Math.random() * 0.15 + 0.05,
-          life: Math.random() * 200 + 100,
-          decay: 0.005 + Math.random() * 0.005,
-        });
-      }
-      dustParticlesRef.current = dust;
-    };
-    initDust();
-
-    let time = 0;
-
-    const renderLoop = () => {
-      if (document.hidden) {
-        animId = requestAnimationFrame(renderLoop);
-        return;
-      }
-
-      time += 0.002;
-      ctx.clearRect(0, 0, width, height);
-
-      const isDark = themeRef.current === "dark";
-
-      // Apply soft radial lighting background drift
-      const radialX = width / 2 + Math.sin(time * 2.5) * (width * 0.1);
-      const radialY = height / 2 + Math.cos(time * 1.8) * (height * 0.1);
-      const radialGrad = ctx.createRadialGradient(
-        radialX,
-        radialY,
-        0,
-        width / 2,
-        height / 2,
-        Math.max(width, height) * 0.8
-      );
-
-      if (isDark) {
-        radialGrad.addColorStop(0, "rgba(124, 167, 255, 0.3)");
-        radialGrad.addColorStop(0.5, "rgba(10, 12, 22, 0.7)");
-        radialGrad.addColorStop(1, "rgba(5, 5, 8, 0.9)");
-      } else {
-        radialGrad.addColorStop(0, "rgba(255, 248, 235, 0.25)"); // soft warm lighting spotlight
-        radialGrad.addColorStop(0.5, "rgba(10, 12, 22, 0.35)");  // soft vignette
-        radialGrad.addColorStop(1, "rgba(5, 5, 8, 0.75)");      // stronger edge shadow
-      }
-
-      ctx.fillStyle = radialGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      // Render Noise Grain Pattern
-      if (noisePatternRef.current) {
-        ctx.fillStyle = noisePatternRef.current;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      // Update and Draw Dust Particles (always light/warm sand color for dark bg)
-      const dust = dustParticlesRef.current;
-      const particleColor = "255, 248, 235";
-      
-      for (let i = 0; i < dust.length; i++) {
-        const p = dust[i];
-
-        // Brownian movement
-        p.vx += (Math.random() - 0.5) * 0.02;
-        p.vy += (Math.random() - 0.5) * 0.02;
-        
-        // Clamp speed
-        const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-        if (speed > 0.25) {
-          p.vx = (p.vx / speed) * 0.25;
-          p.vy = (p.vy / speed) * 0.25;
-        }
-
-        p.x += p.vx;
-        p.y += p.vy;
-
-        // Wrap around boundaries
-        if (p.x < 0) p.x = width;
-        if (p.x > width) p.x = 0;
-        if (p.y < 0) p.y = height;
-        if (p.y > height) p.y = 0;
-
-        // Fading lifecycle
-        if (p.life > 0) {
-          if (p.opacity < p.maxOpacity) {
-            p.opacity += 0.005;
-          }
-          p.life -= p.decay;
-        } else {
-          p.opacity -= 0.005;
-          if (p.opacity <= 0) {
-            // Respawn
-            p.x = Math.random() * width;
-            p.y = Math.random() * height;
-            p.vx = (Math.random() - 0.5) * 0.15;
-            p.vy = (Math.random() - 0.5) * 0.15;
-            p.opacity = 0;
-            p.life = Math.random() * 200 + 100;
-          }
-        }
-
-        ctx.fillStyle = `rgba(${particleColor}, ${Math.max(0, p.opacity)})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      animId = requestAnimationFrame(renderLoop);
-    };
-
-    renderLoop();
-
-    return () => {
-      window.removeEventListener("resize", resizeCanvas);
-      cancelAnimationFrame(animId);
-    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
   // Set up overlay canvas for ambient & dissolution particles
@@ -719,10 +567,11 @@ export default function HeroSection() {
     });
 
     return () => {
-      timeline.kill();
       split1.revert();
       split2.revert();
       split3.revert();
+      timeline.kill();
+      ScrollTrigger.getAll().forEach(t => t.kill());
     };
   }, []);
 
@@ -825,8 +674,10 @@ export default function HeroSection() {
 
   return (
     <section ref={containerRef} className={styles.heroContainer} id="hero-section">
-      {/* Background grain and ambient drifting light */}
-      <canvas ref={bgCanvasRef} className={styles.backgroundCanvas} />
+      {/* Layered 3D mountain scene: sky, back range, main peak, ground fog, front rocks */}
+      <div className={styles.backgroundCanvas}>
+        <HeroBackScene mouseRef={mouseRef} scrollProgressRef={scrollProgressRef} themeRef={themeRef} />
+      </div>
 
       {/* 3D Typography Layer */}
       <div className={styles.typographyContainer}>
@@ -845,6 +696,11 @@ export default function HeroSection() {
 
       {/* Particle Overlay Canvas */}
       <canvas ref={overlayCanvasRef} className={styles.particleCanvas} />
+      
+      {/* Foreground Cloud Overlay: drifts in front of the title */}
+      <div className={styles.foregroundCanvas}>
+        <HeroFrontScene mouseRef={mouseRef} scrollProgressRef={scrollProgressRef} themeRef={themeRef} />
+      </div>
 
       {/* Scroll indicator prompt */}
       <div id="hero-scroll-prompt" className={styles.scrollPrompt}>
@@ -875,6 +731,10 @@ export default function HeroSection() {
             transparent 100%
           );
           z-index: 10;
+        }
+
+        html[data-theme="dark"] .${styles.wordLine} {
+          color: #faf8f5;
         }
 
         html[data-theme="dark"] .${styles.wordLine}::after {

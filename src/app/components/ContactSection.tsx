@@ -6,13 +6,40 @@ import dynamic from "next/dynamic";
 import gsap from "gsap";
 import SocialGlassPanel from "../../components/SocialGlassPanel/SocialGlassPanel";
 
-const DotLottieReact = dynamic(
-  () => import("@lottiefiles/dotlottie-react").then((mod) => mod.DotLottieReact),
-  { ssr: false }
-);
 
 export default function ContactSection({ theme }: { theme: "light" | "dark" }) {
   const [hoveredSocial, setHoveredSocial] = useState<"instagram" | "linkedin" | "x" | null>(null);
+  const [showResumeModal, setShowResumeModal] = useState(false);
+  const [resumeName, setResumeName] = useState("");
+  const [resumeEmail, setResumeEmail] = useState("");
+  const [resumeMessage, setResumeMessage] = useState("");
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+
+  function handleResumeSubmit(e: React.FormEvent) {
+    e.preventDefault();
+
+    const subject = `Resume Submission - ${resumeName}`;
+    const bodyLines = [
+      `Name: ${resumeName}`,
+      `Email: ${resumeEmail}`,
+      resumeMessage ? `Message: ${resumeMessage}` : null,
+      "",
+      resumeFile
+        ? `Please remember to attach your resume file (${resumeFile.name}) before sending — it can't be attached automatically.`
+        : "Please remember to attach your resume file before sending.",
+    ].filter(Boolean);
+
+    const mailtoUrl = `mailto:mail@semikolen.com?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
+
+    window.location.href = mailtoUrl;
+    setShowResumeModal(false);
+    setResumeName("");
+    setResumeEmail("");
+    setResumeMessage("");
+    setResumeFile(null);
+  }
 
   return (
     <section className={styles.premiumContactSection}>
@@ -24,14 +51,7 @@ export default function ContactSection({ theme }: { theme: "light" | "dark" }) {
         }}
       />
 
-      {/* Background Lottie Animation */}
-      <div className={styles.premiumContactLottieBg}>
-        <DotLottieReact
-          src="https://lottie.host/0267a337-ec47-4d84-93ff-0264d4fa0ceb/q7JBQzUvD3.lottie"
-          loop
-          autoplay
-        />
-      </div>
+
 
       <div className={styles.premiumContactContainer}>
         {/* Left Column: Heading and Tag */}
@@ -69,13 +89,94 @@ export default function ContactSection({ theme }: { theme: "light" | "dark" }) {
             {/* Offices & Locations */}
             <div className={styles.premiumInfoBlock}>
               <div className={styles.premiumInfoLabel}>LOCATIONS</div>
-              <p className={styles.premiumLocationText}>Calicut, Kerala, India</p>
-              <p className={styles.premiumLocationText}>UAE Head Office</p>
+              <div className={styles.premiumOfficeEntry}>
+                <span className={styles.premiumOfficeTag}>Head Office</span>
+                <p className={styles.premiumLocationText}>Semikolen — UAE</p>
+              </div>
+              <div className={styles.premiumOfficeEntry}>
+                <span className={styles.premiumOfficeTag}>Branch Office</span>
+                <p className={styles.premiumLocationText}>
+                  Puthuppady, Calicut, Kerala, India - 673586
+                </p>
+              </div>
             </div>
           </div>
+
+          {/* Careers / Resume submission */}
+          <button
+            type="button"
+            className={styles.sendResumeButton}
+            onClick={() => setShowResumeModal(true)}
+          >
+            SEND RESUME <span aria-hidden="true">&rarr;</span>
+          </button>
         </div>
       </div>
 
+      {showResumeModal && (
+        <div
+          className={styles.resumeModalBackdrop}
+          onClick={() => setShowResumeModal(false)}
+        >
+          <div
+            className={styles.resumeModal}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className={styles.resumeModalClose}
+              onClick={() => setShowResumeModal(false)}
+              aria-label="Close"
+            >
+              &times;
+            </button>
+
+            <div className={styles.premiumInfoLabel}>JOIN THE TEAM</div>
+            <h3 className={styles.resumeModalTitle}>Send us your resume</h3>
+
+            <form className={styles.resumeForm} onSubmit={handleResumeSubmit}>
+              <input
+                type="text"
+                required
+                placeholder="Your name"
+                className={styles.resumeInput}
+                value={resumeName}
+                onChange={(e) => setResumeName(e.target.value)}
+              />
+              <input
+                type="email"
+                required
+                placeholder="Your email"
+                className={styles.resumeInput}
+                value={resumeEmail}
+                onChange={(e) => setResumeEmail(e.target.value)}
+              />
+              <textarea
+                placeholder="A few words about yourself (optional)"
+                className={styles.resumeTextarea}
+                value={resumeMessage}
+                onChange={(e) => setResumeMessage(e.target.value)}
+                rows={3}
+              />
+              <label className={styles.resumeFileLabel}>
+                {resumeFile ? resumeFile.name : "Attach your resume (PDF/DOC)"}
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  className={styles.resumeFileInput}
+                  onChange={(e) => setResumeFile(e.target.files?.[0] ?? null)}
+                />
+              </label>
+              <p className={styles.resumeHint}>
+                This opens your email app with everything pre-filled — just attach the file above before hitting send there.
+              </p>
+              <button type="submit" className={styles.resumeSubmitButton}>
+                SEND <span aria-hidden="true">&rarr;</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

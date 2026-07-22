@@ -1,9 +1,9 @@
 .coursesContainer {
   position: relative;
   width: 100vw;
-  margin-left: calc(-50vw + 50%); /* Full bleed */
+  margin-left: calc(-50vw + 50%);
   padding: 120px 0;
-  background: transparent;
+  background: var(--bg-primary, #050505); /* MUST stay solid — do not remove fallback or make transparent */
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   overflow: hidden;
@@ -13,11 +13,13 @@
   display: flex;
   flex-direction: column;
   gap: 60px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
 }
 
 .header {
   text-align: center;
-  padding: 0 20px;
 }
 
 .metaLabel {
@@ -40,85 +42,104 @@
   text-transform: uppercase;
 }
 
-/* Marquee Styles */
-.marqueeWrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  overflow: hidden;
-}
-
-.marqueeRow {
-  width: 100%;
-  overflow: hidden;
+/* Desktop diagram */
+.diagramWrap {
   position: relative;
-  /* Gradient masks to fade the edges */
-  -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
-  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  display: none;
 }
 
-.marqueeTrack {
-  display: flex;
-  gap: 24px;
-  width: max-content;
-  will-change: transform;
+.diagramSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
 }
 
-.trackLeft {
-  animation: scrollLeft 40s linear infinite;
+.centerGlyph {
+  font-family: var(--font-mono), monospace;
+  font-size: 40px;
+  fill: var(--accent-cyan, #00f0ff);
+  transition: fill 0.3s ease;
 }
 
-.trackRight {
-  animation: scrollRight 40s linear infinite;
+.centerReadout {
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  fill: #000000;
+  transition: fill 0.3s ease;
 }
 
-/* Pause on hover for better UX */
-.marqueeRow:hover .marqueeTrack {
-  animation-play-state: paused;
+.connector {
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease;
 }
 
-.courseChip {
-  padding: 18px 40px;
-  border-radius: 100px;
+.node {
+  fill: var(--accent-cyan, #00f0ff);
+}
+
+.hitArea {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.nodeLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  fill: #000000;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+  transition: fill 0.25s ease;
+}
+
+.nodeGroup.isActive .connector {
+  stroke: var(--accent-cyan, #00f0ff);
+  stroke-width: 1.5;
+}
+
+.nodeGroup.isActive .nodeLabel {
+  fill: var(--accent-cyan, #00f0ff);
+}
+
+/* Mobile fallback */
+.mobileList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mobileChip {
+  padding: 16px 12px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
   font-family: var(--font-mono), monospace;
-  font-size: 1rem;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  backdrop-filter: blur(10px);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  cursor: default;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px);
 }
 
-.courseChip:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: var(--accent, #7c3aed);
-  transform: translateY(-5px);
-  color: var(--accent-cyan, #00f0ff);
-  box-shadow: 0 10px 30px rgba(124, 167, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-@keyframes scrollLeft {
-  from {
-    transform: translateX(0);
+@media (min-width: 880px) {
+  .diagramWrap {
+    display: block;
   }
-  to {
-    transform: translateX(-33.333%);
+  .mobileList {
+    display: none;
   }
 }
 
-@keyframes scrollRight {
-  from {
-    transform: translateX(-33.333%);
-  }
-  to {
-    transform: translateX(0);
+@media (max-width: 879px) {
+  .mobileList {
+    display: grid;
   }
 }

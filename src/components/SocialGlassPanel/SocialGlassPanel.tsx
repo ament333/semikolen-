@@ -102,13 +102,11 @@ export default function SocialGlassPanel({ onHoverChange }: SocialGlassPanelProp
 
   const [activePlatformState, setActivePlatformState] = useState<SocialId | null>(null);
 
-  // Print preload check for diagnostics on mount
+  // Warm the browser's image cache for each background ahead of hover.
   useEffect(() => {
     SOCIALS.forEach((social) => {
       const img = new Image();
       img.src = social.image;
-      img.onload = () => console.log(`Background Loaded: ${social.image}`);
-      img.onerror = () => console.warn(`Image Missing: ${social.image}`);
     });
   }, []);
 
@@ -129,7 +127,6 @@ export default function SocialGlassPanel({ onHoverChange }: SocialGlassPanelProp
   };
 
   const handleMouseEnter = (id: SocialId) => {
-    console.log(`Hovered ${id.charAt(0).toUpperCase() + id.slice(1)}`);
     setActivePlatformState(id);
     if (onHoverChange) {
       onHoverChange(id);
@@ -138,8 +135,6 @@ export default function SocialGlassPanel({ onHoverChange }: SocialGlassPanelProp
 
     const social = getSocial(id);
     if (!social) return;
-
-    console.log('Animation Started');
 
     const circleEl = activeBgCircleRef.current;
     const nameEl = platformNameRef.current;
@@ -205,9 +200,6 @@ export default function SocialGlassPanel({ onHoverChange }: SocialGlassPanelProp
         delay: 0.15,
         ease: 'back.out(1.25)',
         overwrite: true,
-        onComplete: () => {
-          console.log('Animation Finished');
-        },
       }
     );
 
@@ -247,8 +239,6 @@ export default function SocialGlassPanel({ onHoverChange }: SocialGlassPanelProp
     }
     killActiveAnimations();
 
-    console.log('Animation Started');
-
     // 1. Collapse active background circle back to scale 0
     if (social && activeBgCircleRef.current) {
       gsap.to(activeBgCircleRef.current, {
@@ -277,9 +267,6 @@ export default function SocialGlassPanel({ onHoverChange }: SocialGlassPanelProp
       duration: 0.5,
       ease: 'back.out(1.2)',
       overwrite: true,
-      onComplete: () => {
-        console.log('Animation Finished');
-      },
     });
 
     // 4. Fade sweep out
@@ -299,8 +286,6 @@ export default function SocialGlassPanel({ onHoverChange }: SocialGlassPanelProp
     if (!activePlatformState) return;
     const social = getSocial(activePlatformState);
     if (social) {
-      const capitalized = social.id.charAt(0).toUpperCase() + social.id.slice(1);
-      console.log(`Clicked ${capitalized}`);
       window.open(social.url, '_blank', 'noopener,noreferrer');
     }
   };

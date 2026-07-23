@@ -9,15 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@lottiefiles/dotlottie-react": "^0.19.4",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "@react-three/postprocessing": "^3.0.4",
     "@react-three/rapier": "^2.2.0",
-    "@supabase/supabase-js": "^2.109.0",
     "@types/three": "^0.184.1",
     "@use-gesture/react": "^10.3.1",
-    "cannon-es": "^0.20.0",
     "framer-motion": "^12.40.0",
     "gsap": "^3.15.0",
     "jsdom": "^27.0.1",

@@ -19,8 +19,8 @@ if (typeof window !== "undefined") {
 // down, so the orbit radius (computed from the spine's bounding box)
 // never drifts out of sync with how large the spine actually renders.
 const SPINE_SCALE_NUMERATOR = 18; // bumped up from 13.5 for a bigger, more prominent spine
-const SPINE_XZ_MULTIPLIER = 1.7;
-const SPINE_Y_MULTIPLIER = 1.55;
+const SPINE_XZ_MULTIPLIER = 1.85; // slightly thicker vertebrae
+const SPINE_Y_MULTIPLIER = 1.62; // slightly more volume along the spine's length
 
 // ------------------------------------------------------------------
 // SpineModel: Permanent center fixture
@@ -46,20 +46,25 @@ function SpineModel({ scrollProgressRef, mouseRef }: { scrollProgressRef: React.
         if (isSkull || isLimb || isPelvis || isRibs) child.visible = false;
         const mesh = child as THREE.Mesh;
         if (mesh.material) {
-          // Wet, glossy dark base with a wide oil-slick iridescent sheen —
-          // matched to the activetheory.net/work reference's smooth
-          // holographic vertebrae (no wireframe/grid overlay, just a
-          // continuous color-shifting surface).
+          // Matte dark base with a wide oil-slick iridescent sheen —
+          // holographic vertebrae, but softened/matte rather than wet
+          // and glossy. Metalness stays high because the near-black
+          // base color has almost no diffuse response on its own — the
+          // shape only reads via reflected light, so killing metalness
+          // here would make it vanish into the dark background. The
+          // matte look instead comes from raising roughness (blurs/
+          // softens those reflections) and stripping the extra glossy
+          // clearcoat layer.
           (mesh as any).material = new THREE.MeshPhysicalMaterial({
             color: 0x0c0c0f, // Dark black base
             emissive: 0x000000,
-            metalness: 1.0,
-            roughness: 0.12,
+            metalness: 0.85,
+            roughness: 0.42,
             iridescence: 1.0, // This creates the "variety colors" rainbow shine!
             iridescenceIOR: 1.3,
             iridescenceThicknessRange: [100, 900],
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.06,
+            clearcoat: 0.1,
+            clearcoatRoughness: 0.7,
             side: THREE.DoubleSide
           });
         }
@@ -94,21 +99,16 @@ function SpineModel({ scrollProgressRef, mouseRef }: { scrollProgressRef: React.
 
   useFrame((state) => {
     if (!groupRef.current) return;
-    const time = state.clock.getElapsedTime();
 
-    // Breathing and subtle floating (permanent animation)
-    const breathScale = 1.0 + Math.sin(time * 2.0) * 0.01;
-    groupRef.current.scale.set(breathScale, breathScale, breathScale);
-    groupRef.current.position.y = Math.sin(time * 0.8) * 0.1;
-
-    // Combine Scroll Rotation with Mouse Parallax
+    // Only scroll drives the rotation. Spine remains perfectly upright and centered.
     const scrollRotY = scrollProgressRef.current * Math.PI * 4; // Complete 2 full rotations across the sequence
-    const targetRotX = mouseRef.current.y * 0.5; // Mouse tilts spine up/down
-    const targetRotY = scrollRotY + (mouseRef.current.x * 0.5); // Scroll + Mouse left/right
     
-    groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRotX, 0.1);
-    groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRotY, 0.1);
-    groupRef.current.rotation.z = 0; // Keep perfectly straight on Z
+    groupRef.current.rotation.x = 0;
+    groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, scrollRotY, 0.1);
+    groupRef.current.rotation.z = 0;
+    
+    // Ensure spine stays fixed in the center
+    groupRef.current.position.set(0, 0, 0);
   });
 
   return (
@@ -437,15 +437,12 @@ function StoryScene({ scrollProgressRef, mouseRef, images }: { scrollProgressRef
     const scroll = scrollProgressRef.current;
     const camZBase = chainConfig.radius + cameraDistanceBeyondRing;
 
+    // Camera movement based only on scroll (no mouse tracking)
     const camX = Math.sin(scroll * Math.PI) * 0.5;
     const camY = 0.5 + Math.cos(scroll * Math.PI) * 0.2;
     const camZ = camZBase + Math.sin(scroll * Math.PI * 2) * 0.3;
 
-    // Slight mouse tracking
-    const finalCamX = camX + (mouseRef.current.x * 0.3);
-    const finalCamY = camY - (mouseRef.current.y * 0.3);
-
-    camera.position.lerp(new THREE.Vector3(finalCamX, finalCamY, camZ), 0.1);
+    camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.1);
     camera.lookAt(cameraTarget.current);
   });
 

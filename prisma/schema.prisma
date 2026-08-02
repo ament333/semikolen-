@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Showcase gallery — the orbiting image carousel around the 3D core.
+model ShowcaseImage {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  imageUrl     String
+  linkUrl      String?
+  displayOrder Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Courses shown in the orbit wheel, with the richer detail fields kept
+// alongside for future use (course detail popups, etc.).
+model Course {
+  id           String   @id @default(cuid())
+  name         String
+  tag          String?
+  description  String?
+  skills       String[]
+  careers      String[]
+  displayOrder Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// The three "About" panels (SEMIKOLEN.IO / .AI / .ORG).
+model AboutPanel {
+  id           String   @id @default(cuid())
+  metaLabel    String
+  heading      String
+  description  String
+  imageUrl     String
+  displayOrder Int
+  updatedAt    DateTime @updatedAt
+}
+
+// The three Convergence section cards (Expertise / Innovation / Community).
+model ConvergenceCard {
+  id           String   @id @default(cuid())
+  num          String
+  title        String
+  description  String
+  displayOrder Int
+  updatedAt    DateTime @updatedAt
+}
+
+// Singleton row for the Contact section's copy and details.
+model ContactInfo {
+  id                Int      @id @default(1)
+  tag               String
+  heading           String
+  email             String
+  phone             String
+  headOfficeLabel   String
+  headOfficeText    String
+  branchOfficeLabel String
+  branchOfficeText  String
+  updatedAt         DateTime @updatedAt
+}
+
+// Singleton row for the footer tagline.
+model FooterSettings {
+  id        Int      @id @default(1)
+  tagline   String
+  updatedAt DateTime @updatedAt
+}

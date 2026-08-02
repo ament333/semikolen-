@@ -3,11 +3,11 @@
 import { useEffect, useRef, useMemo, Suspense } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Image as DreiImage, Environment, Sparkles, useGLTF, RoundedBox } from "@react-three/drei";
+import { Image as DreiImage, Environment, Sparkles, RoundedBox } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { showcaseImages, type ShowcaseImage } from "@/data/showcaseImages";
+import type { ShowcaseImage } from "@/data/showcaseImages";
 import { useLenis } from "@/hooks/useLenis";
 import styles from "./ShowcaseGallery.module.css";
 
@@ -15,113 +15,191 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// Shared between SpineModel's own scaling and getSpineOuterRadius further
-// down, so the orbit radius (computed from the spine's bounding box)
-// never drifts out of sync with how large the spine actually renders.
-const SPINE_SCALE_NUMERATOR = 18; // bumped up from 13.5 for a bigger, more prominent spine
-const SPINE_XZ_MULTIPLIER = 1.85; // slightly thicker vertebrae
-const SPINE_Y_MULTIPLIER = 1.62; // slightly more volume along the spine's length
+// The core's outer radius — used directly by computeChainConfig further
+// down, so the orbit radius never drifts out of sync with how large the
+// core actually renders (no bounding-box math needed since it's a plain
+// procedural sphere now, not a loaded asset of unknown dimensions).
+const CORE_RADIUS = 2.2;
+const CORE_PARTICLE_COUNT = 2200;
+const CORE_PARTICLE_SHELL = 1.08; // particle shell sits just outside the faceted core surface
+const CORE_THREAD_LENGTH = CORE_RADIUS * 3; // vertical thread extending above/below the core
+
+// Glowing energy-conduit shader for the axis threads: brightest where the
+// thread meets the core, fading to nothing at the far tip, with a slow
+// shimmer and a magenta/teal color drift that echoes the core's rim lights.
+const THREAD_VERTEX_SHADER = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+const THREAD_FRAGMENT_SHADER = `
+  uniform float uTime;
+  uniform float uNear; // 1.0 if the core-facing end sits at uv.y == 0, else 0.0
+  uniform vec3 uColorA;
+  uniform vec3 uColorB;
+  varying vec2 vUv;
+
+  void main() {
+    float d = mix(1.0 - vUv.y, vUv.y, uNear); // 0 at the core end, 1 at the far tip
+    float fade = pow(1.0 - clamp(d, 0.0, 1.0), 2.2);
+    float shimmer = 0.65 + 0.35 * sin(d * 24.0 - uTime * 2.4);
+    vec3 color = mix(uColorA, uColorB, 0.5 + 0.5 * sin(d * 8.0 + uTime * 0.6));
+    gl_FragColor = vec4(color, fade * shimmer);
+  }
+`;
+
+function createThreadMaterial(nearAtZero: boolean) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uTime: { value: 0 },
+      uNear: { value: nearAtZero ? 1 : 0 },
+      uColorA: { value: new THREE.Color("#9fd8ff") },
+      uColorB: { value: new THREE.Color("#e88fef") },
+    },
+    vertexShader: THREAD_VERTEX_SHADER,
+    fragmentShader: THREAD_FRAGMENT_SHADER,
+  });
+}
 
 // ------------------------------------------------------------------
-// SpineModel: Permanent center fixture
+// CoreOrb: Permanent center fixture — a faceted crystal sphere wrapped
+// in a fine particle shell, with a thin axis thread through its poles.
+// Replaces the old bone-spine model with a round centerpiece, while
+// keeping the exact same job: sit fixed at the origin and rotate only
+// with scroll, so the chain (and its orbit-radius math) is unaffected.
 // ------------------------------------------------------------------
-function SpineModel({ scrollProgressRef, mouseRef }: { scrollProgressRef: React.MutableRefObject<number>, mouseRef: React.MutableRefObject<{x: number, y: number}> }) {
-  const gltf = useGLTF("/models/spine.glb");
+function CoreOrb({ scrollProgressRef }: { scrollProgressRef: React.MutableRefObject<number> }) {
   const groupRef = useRef<THREE.Group>(null);
 
-  const clonedScene = useMemo(() => {
-    if (!gltf || !gltf.scene) return new THREE.Scene();
-    
-    const scene = gltf.scene.clone();
-    const bones: THREE.Bone[] = [];
+  // Same matte-iridescent look the old spine used — dark base that only
+  // reads via reflected, rainbow-shifted light. flatShading keeps the
+  // faceted/crystal read instead of a smooth, featureless ball.
+  const coreMaterial = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: 0x0c0c0f,
+        emissive: 0x000000,
+        metalness: 0.85,
+        roughness: 0.42,
+        iridescence: 1.0,
+        iridescenceIOR: 1.3,
+        iridescenceThicknessRange: [100, 900],
+        clearcoat: 0.1,
+        clearcoatRoughness: 0.7,
+        flatShading: true,
+        side: THREE.DoubleSide,
+      }),
+    []
+  );
 
-    scene.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
-        const name = child.name.toLowerCase();
-        const isSkull = name.includes("skull") || name.includes("head") || name.includes("cranium") || name.includes("jaw");
-        const isLimb = name.includes("arm") || name.includes("leg") || name.includes("hand") || name.includes("foot") || name.includes("femur") || name.includes("tibia") || name.includes("radius") || name.includes("ulna") || name.includes("humerus");
-        const isPelvis = name.includes("pelvis") || name.includes("hip");
-        const isRibs = name.includes("rib") || name.includes("sternum") || name.includes("clavicle") || name.includes("scapula");
+  const topThreadMaterial = useMemo(() => createThreadMaterial(true), []);
+  const bottomThreadMaterial = useMemo(() => createThreadMaterial(false), []);
 
-        if (isSkull || isLimb || isPelvis || isRibs) child.visible = false;
-        const mesh = child as THREE.Mesh;
-        if (mesh.material) {
-          // Matte dark base with a wide oil-slick iridescent sheen —
-          // holographic vertebrae, but softened/matte rather than wet
-          // and glossy. Metalness stays high because the near-black
-          // base color has almost no diffuse response on its own — the
-          // shape only reads via reflected light, so killing metalness
-          // here would make it vanish into the dark background. The
-          // matte look instead comes from raising roughness (blurs/
-          // softens those reflections) and stripping the extra glossy
-          // clearcoat layer.
-          (mesh as any).material = new THREE.MeshPhysicalMaterial({
-            color: 0x0c0c0f, // Dark black base
-            emissive: 0x000000,
-            metalness: 0.85,
-            roughness: 0.42,
-            iridescence: 1.0, // This creates the "variety colors" rainbow shine!
-            iridescenceIOR: 1.3,
-            iridescenceThicknessRange: [100, 900],
-            clearcoat: 0.1,
-            clearcoatRoughness: 0.7,
-            side: THREE.DoubleSide
-          });
-        }
-      }
+  const particleMaterial = useMemo(
+    () =>
+      new THREE.PointsMaterial({
+        color: "#dce8ff",
+        size: 0.035,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    []
+  );
 
-      if ((child as THREE.Bone).isBone) {
-        const name = child.name.toLowerCase();
-        if (name.includes("spine") || name.includes("neck") || name.includes("cervical") || name.includes("thoracic")) {
-          bones.push(child as THREE.Bone);
-        }
-      }
-    });
+  useEffect(
+    () => () => {
+      coreMaterial.dispose();
+      topThreadMaterial.dispose();
+      bottomThreadMaterial.dispose();
+      particleMaterial.dispose();
+    },
+    [coreMaterial, topThreadMaterial, bottomThreadMaterial, particleMaterial]
+  );
 
-    const box = new THREE.Box3().setFromObject(scene);
-    const size = box.getSize(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z);
-    if (maxDim > 0) {
-      // Zoomed the spine significantly more
-      const baseScale = SPINE_SCALE_NUMERATOR / maxDim;
-      // Increased X and Z scales to increase "width/thickness", kept Y at 1.4 for length
-      scene.scale.set(baseScale * SPINE_XZ_MULTIPLIER, baseScale * SPINE_Y_MULTIPLIER, baseScale * SPINE_XZ_MULTIPLIER);
+  // Evenly distribute the particle shell over the sphere via a Fibonacci
+  // (golden-angle) lattice — the same even, seam-free coverage the
+  // reference orb design shows, with no clustering at the poles.
+  const particlePositions = useMemo(() => {
+    const positions = new Float32Array(CORE_PARTICLE_COUNT * 3);
+    const radius = CORE_RADIUS * CORE_PARTICLE_SHELL;
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+    for (let i = 0; i < CORE_PARTICLE_COUNT; i++) {
+      const y = 1 - (i / (CORE_PARTICLE_COUNT - 1)) * 2;
+      const ringRadius = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = goldenAngle * i;
+
+      positions[i * 3] = Math.cos(theta) * ringRadius * radius;
+      positions[i * 3 + 1] = y * radius;
+      positions[i * 3 + 2] = Math.sin(theta) * ringRadius * radius;
     }
-    
-    const center = box.getCenter(new THREE.Vector3());
-    scene.position.set(-center.x, -center.y, -center.z);
 
-    // Cache bones in userData to read safely during useFrame
-    scene.userData.bones = bones;
-
-    return scene;
-  }, [gltf]);
+    return positions;
+  }, []);
 
   useFrame((state) => {
     if (!groupRef.current) return;
 
-    // Only scroll drives the rotation. Spine remains perfectly upright and centered.
+    // Only scroll drives the rotation. Core remains perfectly upright and centered.
     const scrollRotY = scrollProgressRef.current * Math.PI * 4; // Complete 2 full rotations across the sequence
-    
+
     groupRef.current.rotation.x = 0;
     groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, scrollRotY, 0.1);
     groupRef.current.rotation.z = 0;
-    
-    // Ensure spine stays fixed in the center
+
+    // Ensure the core stays fixed in the center
     groupRef.current.position.set(0, 0, 0);
+
+    topThreadMaterial.uniforms.uTime.value = state.clock.elapsedTime;
+    bottomThreadMaterial.uniforms.uTime.value = state.clock.elapsedTime;
   });
 
   return (
     <group ref={groupRef}>
-      <primitive object={clonedScene} />
+      {/* Faceted crystal core */}
+      <mesh castShadow receiveShadow>
+        <icosahedronGeometry args={[CORE_RADIUS, 1]} />
+        <primitive object={coreMaterial} attach="material" />
+      </mesh>
+
+      {/* Fine particle shell wrapping the core, echoing the round reference design */}
+      <points>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            args={[particlePositions, 3]}
+          />
+        </bufferGeometry>
+        <primitive object={particleMaterial} attach="material" />
+      </points>
+
+      {/* Glowing energy-conduit threads through the core's poles, top and bottom —
+          thick and bright where they meet the core, tapering to a fine, fading tip */}
+      <mesh position={[0, CORE_RADIUS + CORE_THREAD_LENGTH / 2, 0]}>
+        <cylinderGeometry args={[0.015, 0.05, CORE_THREAD_LENGTH, 16, 1, true]} />
+        <primitive object={topThreadMaterial} attach="material" />
+      </mesh>
+      <mesh position={[0, -(CORE_RADIUS + CORE_THREAD_LENGTH / 2), 0]}>
+        <cylinderGeometry args={[0.05, 0.015, CORE_THREAD_LENGTH, 16, 1, true]} />
+        <primitive object={bottomThreadMaterial} attach="material" />
+      </mesh>
     </group>
   );
 }
 
 // ------------------------------------------------------------------
 // Shared helical chain — images are carriages magnetically attached to
-// the spine, never free-orbiting satellites. There is exactly ONE path:
-// a ribbon wrapped around the spine at a CONSTANT radius. Every carriage
+// the core, never free-orbiting satellites. There is exactly ONE path:
+// a ribbon wrapped around the core at a CONSTANT radius. Every carriage
 // is the exact same function of a single chain parameter `u`, offset
 // from the one before it by a fixed spacing (train rule) — so image 2
 // always follows image 1, image 3 follows image 2, etc.
@@ -145,14 +223,14 @@ const CARD_HEIGHT = CARD_WIDTH / CARD_ASPECT; // ~1.73, aspect preserved
 const GLASS_BORDER_PADDING = 0.05; // thin border, not a thick frame
 const GLOW_PADDING = 0.2; // tight halo instead of a large soft glow footprint
 
-const CHAIN_CLEARANCE = 1.75; // base gap kept between the ribbon and the spine's outer edge
-const ORBIT_RADIUS_MULTIPLIER = 1.6; // 60% wider orbit than before — cards sit well outside the spine
+const CHAIN_CLEARANCE = 1.75; // base gap kept between the ribbon and the core's outer edge
+const ORBIT_RADIUS_MULTIPLIER = 1.6; // 60% wider orbit than before — cards sit well outside the core
 const ROW_GAP_FACTOR = 1.15; // starting vertical gap between rows, as a multiple of card height — tighter than before
 const MIN_CARD_DISTANCE_FACTOR = 1.05; // thin safety margin on top of the card's own footprint, just enough to avoid touching
 const MIN_CARD_DISTANCE = Math.max(CARD_WIDTH, CARD_HEIGHT) * MIN_CARD_DISTANCE_FACTOR;
 
 const CHAIN_TURNS_PER_LOOP = 1; // exactly one whole revolution per lap, so the seam always falls at the same angle and can hide cleanly
-const CHAIN_SEAM_ANGLE = Math.PI; // the seam always sits directly behind the spine, where it's already hidden
+const CHAIN_SEAM_ANGLE = Math.PI; // the seam always sits directly behind the core, where it's already hidden
 const CHAIN_DIRECTION = -1; // -1 = climb curls back-right -> back-left (flipped from the original back-left -> back-right sweep)
 const CHAIN_SPEED = 34; // total chain-units travelled across the full 0..1 scroll range
 
@@ -164,7 +242,7 @@ type ChainConfig = {
   anglePerUnit: number;
 };
 
-// Resolves the ring's geometry for a given card count and spine radius.
+// Resolves the ring's geometry for a given card count and core radius.
 // Requirement: "before rendering, check the distance between cards and
 // automatically adjust the angle or height if two are too close." Because
 // the ring is a rigid, perfectly-even carousel (see comment above), the
@@ -173,8 +251,8 @@ type ChainConfig = {
 // checking it every frame for every pair, at a fraction of the cost.
 // If the check fails, it grows the vertical gap and re-checks, exactly
 // the "detect too close -> adjust height" loop the spec describes.
-function computeChainConfig(cardCount: number, spineRadius: number): ChainConfig {
-  const radius = (spineRadius + CHAIN_CLEARANCE) * ORBIT_RADIUS_MULTIPLIER;
+function computeChainConfig(cardCount: number, coreRadius: number): ChainConfig {
+  const radius = (coreRadius + CHAIN_CLEARANCE) * ORBIT_RADIUS_MULTIPLIER;
   const angleStep = (Math.PI * 2) / cardCount;
   const chordLength = 2 * radius * Math.sin(angleStep / 2);
 
@@ -203,7 +281,7 @@ function chainPositionAt(u: number, config: ChainConfig) {
 
   // Continuous progress around the loop — no quantization, no holds:
   // as `u` advances smoothly with scroll, both angle and height advance
-  // smoothly with it, tracing an unbroken corkscrew around the spine.
+  // smoothly with it, tracing an unbroken corkscrew around the core.
   const wrapped = THREE.MathUtils.euclideanModulo(u, rise);
   const frac = wrapped / rise; // 0 -> 1 across one lap
 
@@ -216,10 +294,10 @@ function chainPositionAt(u: number, config: ChainConfig) {
   const z = Math.cos(angle) * radius;
   const y = -rise / 2 + frac * rise;
 
-  // 1 = directly in front (closest to camera), 0 = directly behind the spine
+  // 1 = directly in front (closest to camera), 0 = directly behind the core
   const depthT = THREE.MathUtils.clamp((z / radius + 1) / 2, 0, 1);
 
-  // The seam sits at CHAIN_SEAM_ANGLE (behind the spine) every lap, so a
+  // The seam sits at CHAIN_SEAM_ANGLE (behind the core) every lap, so a
   // fade right at the wrap hides it exactly where it's already occluded.
   const seamFade = Math.min(
     THREE.MathUtils.smoothstep(frac, 0, 0.06),
@@ -227,21 +305,6 @@ function chainPositionAt(u: number, config: ChainConfig) {
   );
 
   return { angle, x, y, z, depthT, seamFade };
-}
-
-// Computes the spine mesh's outer horizontal radius using the exact same
-// bounding-box + scale math SpineModel uses, so the two never drift out
-// of sync even if the spine's scale factors change later.
-function getSpineOuterRadius(scene: THREE.Object3D) {
-  const box = new THREE.Box3().setFromObject(scene);
-  const size = box.getSize(new THREE.Vector3());
-  const maxDim = Math.max(size.x, size.y, size.z);
-  if (maxDim <= 0) return CHAIN_CLEARANCE + 1;
-
-  const baseScale = SPINE_SCALE_NUMERATOR / maxDim;
-  const scaledX = size.x * baseScale * SPINE_XZ_MULTIPLIER;
-  const scaledZ = size.z * baseScale * SPINE_XZ_MULTIPLIER;
-  return Math.max(scaledX, scaledZ) / 2;
 }
 
 // ------------------------------------------------------------------
@@ -342,7 +405,7 @@ function StoryItem({
     groupRef.current.scale.setScalar(currentScale.current);
 
     // Radial-facing (activetheory.net/work style): each carriage's face
-    // points straight outward from the spine along its own orbital
+    // points straight outward from the core along its own orbital
     // angle — the same direction its position vector already points in
     // — so it reads face-on near the front/back of the orbit and edge-on
     // at the sides, instead of always billboarding toward the camera.
@@ -417,14 +480,9 @@ function StoryScene({ scrollProgressRef, mouseRef, images }: { scrollProgressRef
   const cameraTarget = useRef(new THREE.Vector3(0, 0, 0));
   const { camera } = useThree();
 
-  // Same cached GLTF SpineModel uses (useGLTF dedupes by URL, so this is
-  // not a second fetch) — read only to derive the chain's ring geometry
-  // from the spine's actual bounding box, so it scales automatically if
-  // the spine model's own scale factors ever change.
-  const { scene: rawSpineScene } = useGLTF("/models/spine.glb");
   const chainConfig = useMemo(
-    () => computeChainConfig(images.length, getSpineOuterRadius(rawSpineScene)),
-    [rawSpineScene, images.length]
+    () => computeChainConfig(images.length, CORE_RADIUS),
+    [images.length]
   );
 
   // The camera sits a fixed distance beyond the ring itself (not a magic
@@ -433,7 +491,7 @@ function StoryScene({ scrollProgressRef, mouseRef, images }: { scrollProgressRef
   const cameraDistanceBeyondRing = 6;
 
   useFrame(() => {
-    // The camera maintains absolute focus on the spine.
+    // The camera maintains absolute focus on the core.
     const scroll = scrollProgressRef.current;
     const camZBase = chainConfig.radius + cameraDistanceBeyondRing;
 
@@ -457,22 +515,22 @@ function StoryScene({ scrollProgressRef, mouseRef, images }: { scrollProgressRef
       <pointLight position={[0, -4, 4]} intensity={0.8} color="#ffffff" />
 
       {/* Colored rim/fill lights — magenta-violet from the left, teal from the right — so the
-          spine's iridescent facets pick up the same asymmetric color wash as the background. */}
+          core's iridescent facets pick up the same asymmetric color wash as the background. */}
       <pointLight position={[-7, 2, -3]} intensity={2.4} color="#b23fd6" distance={16} decay={2} />
       <pointLight position={[7, -2, -3]} intensity={2.2} color="#2fd6c8" distance={16} decay={2} />
 
       {/* Cinematic Particles */}
       <Sparkles count={140} scale={15} size={1.2} speed={0.2} opacity={0.22} color="#ffffff" />
 
-      {/* Dust motes hugging the sides of the spine so the near field doesn't read as empty */}
+      {/* Dust motes hugging the sides of the core so the near field doesn't read as empty */}
       <Sparkles count={220} scale={[6, 16, 6]} size={2.4} speed={0.28} opacity={0.5} color="#bcd4ff" />
       <Sparkles count={160} scale={[7, 14, 7]} size={1.6} speed={0.18} opacity={0.38} color="#ffdcae" />
       <Sparkles count={160} scale={[8, 15, 8]} size={2} speed={0.22} opacity={0.4} color="#e88fef" />
       <Sparkles count={140} scale={[8, 15, 8]} size={1.8} speed={0.2} opacity={0.4} color="#5fe8dd" />
 
       <Suspense fallback={null}>
-        {/* The permanent hero spine */}
-        <SpineModel scrollProgressRef={scrollProgressRef} mouseRef={mouseRef} />
+        {/* The permanent hero core */}
+        <CoreOrb scrollProgressRef={scrollProgressRef} />
       </Suspense>
 
       {/* The Magnetic Climbing Rail Images */}
@@ -500,14 +558,13 @@ function StoryScene({ scrollProgressRef, mouseRef, images }: { scrollProgressRef
 // ------------------------------------------------------------------
 // Main Component
 // ------------------------------------------------------------------
-export default function ShowcaseGallery() {
+export default function ShowcaseGallery({ images: imagesProp }: { images: ShowcaseImage[] }) {
   const containerRef = useRef<HTMLElement>(null);
   const scrollProgressRef = useRef(0);
   const mouseRef = useRef({ x: 0, y: 0 });
   const lenis = useLenis();
 
-  // Exactly 11 narrative images
-  const images = [...showcaseImages].sort((a, b) => a.displayOrder - b.displayOrder).slice(0, 11);
+  const images = [...imagesProp].sort((a, b) => a.displayOrder - b.displayOrder);
 
   useEffect(() => {
     if (!containerRef.current) return;

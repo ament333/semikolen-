@@ -5,7 +5,13 @@ import styles from './ConvergenceSection.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function ConvergenceSection() {
+interface ConvergenceCardData {
+  num: string;
+  title: string;
+  description: string;
+}
+
+export default function ConvergenceSection({ cards: cardsProp }: { cards: ConvergenceCardData[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -66,23 +72,7 @@ export default function ConvergenceSection() {
     return () => ctx.revert();
   }, []);
 
-  const cards = [
-    {
-      num: "01 // SYSTEMS",
-      title: "Expertise",
-      desc: "Decades of combined experience in software engineering, AI algorithms, and digital education models."
-    },
-    {
-      num: "02 // FUTURES",
-      title: "Innovation",
-      desc: "We stay ahead of the curve by aggressively adopting, training, and building inside emerging Web3 and ML technologies."
-    },
-    {
-      num: "03 // CONTEXT",
-      title: "Community",
-      desc: "A deep commitment to open-source collaboration, student growth, and continuous lifelong technical learning."
-    }
-  ];
+  const cards = cardsProp.map((c) => ({ num: c.num, title: c.title, desc: c.description }));
 
   return (
     <section className={styles.convergenceContainer} ref={containerRef}>

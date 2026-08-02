@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import styles from './InteractiveFooter.module.css';
 
-export default function InteractiveFooter() {
+export default function InteractiveFooter({ tagline }: { tagline: string }) {
   const footerRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -14,7 +14,7 @@ export default function InteractiveFooter() {
     >
       <div className={styles.footerInteractiveArea}>
         <div className={styles.giantText}>
-          <span>let's collaborate</span>
+          <span>{tagline}</span>
         </div>
       </div>
 

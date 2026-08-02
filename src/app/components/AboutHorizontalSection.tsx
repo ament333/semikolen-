@@ -9,7 +9,15 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export default function AboutHorizontalSection() {
+interface AboutPanelData {
+  metaLabel: string;
+  heading: string;
+  description: string;
+  imageUrl: string;
+}
+
+export default function AboutHorizontalSection({ panels }: { panels: AboutPanelData[] }) {
+  const [panel1, panel2, panel3] = panels;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -660,7 +668,7 @@ export default function AboutHorizontalSection() {
                     className={styles.metaLabel}
                     style={{ display: "inline-block" }}
                   >
-                    01 // SOFTWARE POWERHOUSE
+                    {panel1.metaLabel}
                   </span>
                 </div>
                 <div className={styles.mask}>
@@ -669,7 +677,7 @@ export default function AboutHorizontalSection() {
                     className={styles.heading}
                     style={{ display: "inline-block" }}
                   >
-                    SEMIKOLEN.IO
+                    {panel1.heading}
                   </span>
                 </div>
                 <div className={styles.mask}>
@@ -678,7 +686,7 @@ export default function AboutHorizontalSection() {
                     className={styles.description}
                     style={{ display: "inline-block" }}
                   >
-                    Is our dedicated software engineering company, where we harness the power of code to create cutting-edge solutions. From bespoke applications to scalable software systems, SemiKolen.io is where the future is coded.
+                    {panel1.description}
                   </span>
                 </div>
               </div>
@@ -687,7 +695,7 @@ export default function AboutHorizontalSection() {
                 <div ref={img1ContainerRef} className={styles.imageWrapper}>
                   <img
                     ref={img1Ref}
-                    src="/images/software_engineering.jpg"
+                    src={panel1.imageUrl}
                     alt="Software Engineering Powerhouse"
                     className={styles.panelImage}
                   />
@@ -713,7 +721,7 @@ export default function AboutHorizontalSection() {
                     className={styles.metaLabel}
                     style={{ display: "inline-block" }}
                   >
-                    02 // NEURAL INTELLIGENCE
+                    {panel2.metaLabel}
                   </span>
                 </div>
                 <div className={styles.mask}>
@@ -722,7 +730,7 @@ export default function AboutHorizontalSection() {
                     className={styles.heading}
                     style={{ display: "inline-block" }}
                   >
-                    SEMIKOLEN.AI
+                    {panel2.heading}
                   </span>
                 </div>
                 <div className={styles.mask}>
@@ -731,7 +739,7 @@ export default function AboutHorizontalSection() {
                     className={styles.description}
                     style={{ display: "inline-block" }}
                   >
-                    Leveraging the potential of Artificial Intelligence, SemiKolen.ai pioneers advancements in machine learning, natural language processing, and data analytics. Our AI-driven solutions are designed to transform industries and redefine possibilities.
+                    {panel2.description}
                   </span>
                 </div>
               </div>
@@ -740,7 +748,7 @@ export default function AboutHorizontalSection() {
                 <div ref={img2ContainerRef} className={styles.imageWrapper}>
                   <img
                     ref={img2Ref}
-                    src="/images/artificial_intelligence.jpg"
+                    src={panel2.imageUrl}
                     alt="Neural AI Intelligence"
                     className={styles.panelImage}
                   />
@@ -766,7 +774,7 @@ export default function AboutHorizontalSection() {
                     className={styles.metaLabel}
                     style={{ display: "inline-block" }}
                   >
-                    03 // DIGITAL EDUCATION
+                    {panel3.metaLabel}
                   </span>
                 </div>
                 <div className={styles.mask}>
@@ -775,7 +783,7 @@ export default function AboutHorizontalSection() {
                     className={styles.heading}
                     style={{ display: "inline-block" }}
                   >
-                    SEMIKOLEN.ORG
+                    {panel3.heading}
                   </span>
                 </div>
                 <div className={styles.mask}>
@@ -784,7 +792,7 @@ export default function AboutHorizontalSection() {
                     className={styles.description}
                     style={{ display: "inline-block" }}
                   >
-                    Empowering the next generation of tech enthusiasts, SemiKolen.org serves as our training institute. Here, we nurture talent, providing hands-on learning experiences and industry-relevant education. We believe in shaping future leaders in the tech landscape.
+                    {panel3.description}
                   </span>
                 </div>
               </div>
@@ -793,7 +801,7 @@ export default function AboutHorizontalSection() {
                 <div ref={img3ContainerRef} className={styles.imageWrapper}>
                   <img
                     ref={img3Ref}
-                    src="/images/tech_institute.jpg"
+                    src={panel3.imageUrl}
                     alt="Digital Tech Institute Education"
                     className={styles.panelImage}
                   />

@@ -7,7 +7,18 @@ import gsap from "gsap";
 import SocialGlassPanel from "../../components/SocialGlassPanel/SocialGlassPanel";
 
 
-export default function ContactSection({ theme }: { theme: "light" | "dark" }) {
+interface ContactData {
+  tag: string;
+  heading: string;
+  email: string;
+  phone: string;
+  headOfficeLabel: string;
+  headOfficeText: string;
+  branchOfficeLabel: string;
+  branchOfficeText: string;
+}
+
+export default function ContactSection({ theme, contact }: { theme: "light" | "dark"; contact: ContactData }) {
   const [hoveredSocial, setHoveredSocial] = useState<"instagram" | "linkedin" | "x" | null>(null);
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [resumeName, setResumeName] = useState("");
@@ -29,7 +40,7 @@ export default function ContactSection({ theme }: { theme: "light" | "dark" }) {
         : "Please remember to attach your resume file before sending.",
     ].filter(Boolean);
 
-    const mailtoUrl = `mailto:mail@semikolen.com?subject=${encodeURIComponent(
+    const mailtoUrl = `mailto:${contact.email}?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
 
@@ -56,11 +67,14 @@ export default function ContactSection({ theme }: { theme: "light" | "dark" }) {
       <div className={styles.premiumContactContainer}>
         {/* Left Column: Heading and Tag */}
         <div className={styles.premiumContactLeft}>
-          <div className={styles.premiumContactTag}>LET'S CRAFT TOGETHER</div>
+          <div className={styles.premiumContactTag}>{contact.tag}</div>
           <h2 className={styles.premiumContactHeading}>
-            READY TO EMBARK<br />
-            ON A JOURNEY<br />
-            WITH US?
+            {contact.heading.split("\n").map((line, i, arr) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < arr.length - 1 && <br />}
+              </React.Fragment>
+            ))}
           </h2>
         </div>
 
@@ -78,11 +92,11 @@ export default function ContactSection({ theme }: { theme: "light" | "dark" }) {
             {/* Email and Phone */}
             <div className={styles.premiumInfoBlock}>
               <div className={styles.premiumInfoLabel}>INQUIRIES</div>
-              <a href="mailto:mail@semikolen.com" className={styles.premiumEmailLink}>
-                mail@semikolen.com
+              <a href={`mailto:${contact.email}`} className={styles.premiumEmailLink}>
+                {contact.email}
               </a>
-              <a href="tel:+918281508005" className={styles.premiumPhoneLink}>
-                +91 82815 08005
+              <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className={styles.premiumPhoneLink}>
+                {contact.phone}
               </a>
             </div>
 
@@ -90,14 +104,12 @@ export default function ContactSection({ theme }: { theme: "light" | "dark" }) {
             <div className={styles.premiumInfoBlock}>
               <div className={styles.premiumInfoLabel}>LOCATIONS</div>
               <div className={styles.premiumOfficeEntry}>
-                <span className={styles.premiumOfficeTag}>Head Office</span>
-                <p className={styles.premiumLocationText}>Semikolen — UAE</p>
+                <span className={styles.premiumOfficeTag}>{contact.headOfficeLabel}</span>
+                <p className={styles.premiumLocationText}>{contact.headOfficeText}</p>
               </div>
               <div className={styles.premiumOfficeEntry}>
-                <span className={styles.premiumOfficeTag}>Branch Office</span>
-                <p className={styles.premiumLocationText}>
-                  Puthuppady, Calicut, Kerala, India - 673586
-                </p>
+                <span className={styles.premiumOfficeTag}>{contact.branchOfficeLabel}</span>
+                <p className={styles.premiumLocationText}>{contact.branchOfficeText}</p>
               </div>
             </div>
           </div>
